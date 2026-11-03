@@ -22,10 +22,9 @@
                     </div>
                 </div>
             </div>
-            <div class="flex jc mt40">
-                <div class="size88 bold">
-                    <span class="size48">≈$</span><span v-init="stats?.private_equity_price"></span>
-                </div>
+            <div class="totalValue mt40">
+                <span class="totalValuePrefix">≈$</span>
+                <span class="totalValueAmount" v-init="stats?.private_equity_price"></span>
             </div>
         </div>
         <div class="flex mt30">
@@ -391,6 +390,26 @@ onMounted(()=>{
             opacity: 0;
             animation: logoShine 5s ease-in-out infinite;
         }
+    }
+}
+
+.totalValue{
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 68px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    .totalValuePrefix{
+        flex-shrink: 0;
+        font-size: 32px;
+    }
+    .totalValueAmount{
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 }
 
