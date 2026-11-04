@@ -12,6 +12,7 @@
     "@lucky-canvas/vue": "^0.1.11",
     "@metamask/smart-accounts-kit": "^0.2.0",
     "@types/three": "^0.182.0",
+    "@uqpay/embedded-sdk": "1.0.2",
     "@vant/area-data": "^2.0.0",
     "@vant/touch-emulator": "^1.4.0",
     "animate.css": "^4.1.1",

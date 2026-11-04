@@ -30,7 +30,24 @@ export const apiCardApply = (params:any) => apiPost('/api/card/physical/apply', 
 
 export const apiCardPsw = (params:any) => apiPost('/api/card/set-pin', params)
 
-export const apiCardInfo = async (params:any) => await apiGet('/api/card/sensitive', params)
+export const apiCardInfo = (params: { card_id: number }) =>
+    apiGet('/api/card/sensitive', params) as unknown as Promise<{ url: string }>
+
+export interface CardPanIdResponse {
+    pan_card_id: string
+}
+
+export interface CardPanTokenResponse {
+    token: string
+    expires_in: number
+    expires_at: string
+}
+
+export const apiCardPanId = (params: { card_id: number }) =>
+    apiGet('/api/card/pan-card-id', params) as unknown as Promise<CardPanIdResponse>
+
+export const apiCardPanToken = (params: { card_id: number; jkt: string }) =>
+    apiPost('/api/card/pan-token', params) as unknown as Promise<CardPanTokenResponse>
 
 export const apiCardInfoUpdate = (params:any) => apiPost('/api/card/update-sensitive', params)
 

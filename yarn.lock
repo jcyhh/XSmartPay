@@ -674,6 +674,11 @@
   resolved "https://registry.yarnpkg.com/@types/webxr/-/webxr-0.5.24.tgz#734d5d90dadc5809a53e422726c60337fa2f4a44"
   integrity sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==
 
+"@uqpay/embedded-sdk@1.0.2":
+  version "1.0.2"
+  resolved "https://registry.npmjs.org/@uqpay/embedded-sdk/-/embedded-sdk-1.0.2.tgz#6f1d0513dd53c94ba6659d6f64f16d15fa23ae7e"
+  integrity sha512-hovJhZOb2p71tDmYe3RoTGj379QlynrzaKLSKgqLGddD66nLB283V9/3/lFvMpXr9Q1ClYqrKWKzf4AoWAVkwA==
+
 "@vant/area-data@^2.0.0":
   version "2.0.0"
   resolved "https://registry.npmmirror.com/@vant/area-data/-/area-data-2.0.0.tgz#9be3b812245d9edf5fc1116c58ccaee826c234d4"
