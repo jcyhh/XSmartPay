@@ -42,13 +42,15 @@ export function message(title:string, type:Message='warning'){
     <div id="cusMessage" class="message animate__animated animate__slideInUp ani5 ${bg}">
         <div class="messageBox flex ac">
             <img src="${icon}" class="img46 mr20 flex0">
-            <div class="size24 flex1">${title}</div>
+            <div id="messageTitle" class="size24 flex1"></div>
             <img id="messageClose" src="${close}" class="img24 flex0">
         </div>
     </div>
     `
     isShow = true
     document.body.insertAdjacentHTML('beforeend', htmlStr);
+    const titleElement = document.getElementById('messageTitle')
+    if (titleElement) titleElement.textContent = title
     document.getElementById('messageClose')?.addEventListener('click',closeMessage)
     timer = setTimeout(() => {
         closeMessage()

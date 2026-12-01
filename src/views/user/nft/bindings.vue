@@ -22,16 +22,27 @@
                         <div class="binding-card__date size24">{{ formatDate(item.created_at) }}</div>
                         <div class="binding-card__divider"></div>
 
-                        <div class="binding-card__earnings size26">
-                            <div class="binding-card__earnings-row flex jb ac">
-                                <span class="binding-card__muted">{{ $t('总收益') }}</span>
-                                <span class="binding-card__total"><span v-init="item.total_income"></span> USDT</span>
-                            </div>
-                            <div class="binding-card__earnings-row flex jb ac">
-                                <span class="binding-card__muted">{{ $t('今日收益') }}</span>
-                                <span><span v-init="item.today_income"></span> USDT</span>
-                            </div>
-                        </div>
+                        <table class="binding-card__earnings size24">
+                            <thead>
+                                <tr>
+                                    <td></td>
+                                    <th scope="col">{{ $t('释放额度') }}</th>
+                                    <th scope="col">{{ $t('实际到账') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">{{ $t('总收益') }}</th>
+                                    <td>{{ formatIncome(item.total_income, assetUSDT) }}</td>
+                                    <td class="binding-card__total">{{ formatIncome(item.release_axe, assetAXE) }}</td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">{{ $t('今日收益') }}</th>
+                                    <td>{{ formatIncome(item.today_income, assetUSDT) }}</td>
+                                    <td>{{ formatIncome(item.today_axe, assetAXE) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </article>
                     <CusEmpty v-if="listData && !loading && bindings.length === 0" />
                 </main>
@@ -46,8 +57,10 @@ import CusEmpty from '@/components/CusEmpty/index.vue'
 import cardFrame from '@/assets/benefit/benefit-card-frame-large.webp'
 import chinaFlag from '@/assets/benefit/china-flag.png'
 import usdtIcon from '@/assets/common/usdt.png'
+import { assetAXE, assetUSDT } from '@/config'
 import { useLoadList } from '@/hooks/useLoadList'
 import { usePullRefresh } from '@/hooks/usePullRefresh'
+import BigNumber from 'bignumber.js'
 import { computed, onMounted } from 'vue'
 
 interface BindingRecord {
@@ -61,12 +74,18 @@ interface BindingRecord {
     created_at: string
     total_income: number | string
     today_income: number | string
+    release_axe?: number | string | null
+    today_axe?: number | string | null
 }
 
 const { list, listData, loading, props: listProps, loadList } = useLoadList('/api/shop/bindings', 'bindings', null, 20)
 const { props: refreshProps } = usePullRefresh(loadList)
 const bindings = computed<BindingRecord[]>(() => (list.value ?? []) as BindingRecord[])
 const formatDate = (value: string) => value.replace(/-/g, '.')
+const formatIncome = (amount: number | string | null | undefined, asset: string) => {
+    const value = new BigNumber(amount ?? NaN)
+    return value.isFinite() ? `${value.isZero() ? '0.00' : value.toFormat()} ${asset}` : '—'
+}
 
 onMounted(loadList)
 </script>
@@ -87,7 +106,8 @@ onMounted(loadList)
 .binding-card {
     position: relative;
     flex: none;
-    height: 429px;
+    min-height: 429px;
+    padding: 298px 30px 26px;
     color: #fff;
 
     &__frame {
@@ -180,21 +200,27 @@ onMounted(loadList)
     }
 
     &__earnings {
-        position: absolute;
-        top: 307px;
-        left: 30px;
-        right: 30px;
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
+        position: relative;
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        text-align: right;
+        line-height: 1.35;
+        font-variant-numeric: tabular-nums;
 
-    &__earnings-row {
-        line-height: 1.4;
-    }
+        th {
+            color: rgba(255, 255, 255, .62);
+            font-weight: 400;
+        }
 
-    &__muted {
-        color: rgba(255, 255, 255, .5);
+        th, td {
+            padding-block: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        tbody th {
+            text-align: left;
+        }
     }
 
     &__total {

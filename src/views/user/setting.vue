@@ -48,6 +48,15 @@
             </div>
         </div>
 
+        <div class="cell card flex jb ac mt20" @click="routerPush('/user/bind/mall')">
+            <div class="size28">{{ $t('商城账户') }}</div>
+            <div class="flex ac flex0">
+                <div v-if="userInfo?.mall_mobile" class="size24 mr10 opc6">{{ userInfo.mall_mobile }}</div>
+                <div v-else-if="userInfo" class="bind unbind flex ac">{{ $t('未绑定') }}</div>
+                <van-icon name="arrow" color="#FFFFFF80" />
+            </div>
+        </div>
+
         <div class="cell card flex jb ac mt20" @click="routerPush('/helps')">
             <div class="size28">{{ $t('帮助中心') }}</div>
             <van-icon name="arrow" color="#FFFFFF80" />

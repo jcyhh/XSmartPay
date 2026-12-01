@@ -167,7 +167,7 @@
 
         <div class="cell flex jb ac mt20" @click="routerPush('/user/order')">
             <div class="flex ac">
-                <img src="@/assets/user/11.png" class="img64 mr20">
+                <img src="@/assets/user/release-order.svg" alt="" class="img64 mr20">
                 <div class="size28">{{ $t('释放订单') }}</div>
             </div>
             <van-icon name="arrow" color="#FFFFFF80" />
@@ -175,8 +175,16 @@
 
         <div class="cell flex jb ac mt20" @click="routerPush('/user/aixOrder')">
             <div class="flex ac">
-                <img src="@/assets/user/11.png" class="img64 mr20">
+                <img src="@/assets/user/aix-release-order.svg" alt="" class="img64 mr20">
                 <div class="size28">AIX {{ $t('释放订单') }}</div>
+            </div>
+            <van-icon name="arrow" color="#FFFFFF80" />
+        </div>
+
+        <div class="cell flex jb ac mt20" @click="routerPush('/user/crossReleaseOrder')">
+            <div class="flex ac">
+                <img src="@/assets/user/shop-staking-order.svg" alt="" class="img64 mr20">
+                <div class="size28">{{ $t('商城质押订单') }}</div>
             </div>
             <van-icon name="arrow" color="#FFFFFF80" />
         </div>

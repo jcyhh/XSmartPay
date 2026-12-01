@@ -180,6 +180,10 @@ export default [
         component: () => import('@/views/user/aixOrder.vue')
     },
     {
+        path:'/user/crossReleaseOrder',
+        component: () => import('@/views/user/crossReleaseOrder.vue')
+    },
+    {
         path:'/user/nodeOrder',
         component: () => import('@/views/user/nodeOrder.vue')
     },
@@ -206,6 +210,10 @@ export default [
     {
         path:'/user/bind/alipay',
         component: () => import('@/views/user/bind/alipay.vue')
+    },
+    {
+        path:'/user/bind/mall',
+        component: () => import('@/views/user/bind/mall.vue')
     },
     {
         path:'/pay/record',

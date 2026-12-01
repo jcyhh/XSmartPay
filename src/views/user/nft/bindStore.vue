@@ -9,69 +9,76 @@
                 <p class="size24">{{ $t('持有并绑定指定 NFT，共享长期收益') }}</p>
             </section>
 
-            <section class="country-card rel mt40">
-                <img :src="cardFrame" alt="" class="country-card__frame">
-                <img v-if="countryFlag" :src="countryFlag" alt="" class="country-card__flag" @error="onCountryLogoError(selectedCountry?.id)">
-                <div class="country-card__details">
-                    <div class="country-card__name bold6">{{ selectedCountry?.name || $t('请选择国家') }}</div>
-                    <div class="country-card__status flex ac size24">
-                        <span class="country-card__dot"></span>
-                        {{ $t('绑定国家') }}
+            <fieldset class="benefit-fields" :disabled="!canBind">
+                <section class="country-card rel mt40">
+                    <img :src="cardFrame" alt="" class="country-card__frame">
+                    <img v-if="countryFlag" :src="countryFlag" alt="" class="country-card__flag" @error="onCountryLogoError(selectedCountry?.id)">
+                    <div class="country-card__details">
+                        <div class="country-card__name bold6">{{ selectedCountry?.name || $t('请选择国家') }}</div>
+                        <div class="country-card__status flex ac size24">
+                            <span class="country-card__dot"></span>
+                            {{ $t('绑定国家') }}
+                        </div>
                     </div>
-                </div>
-                <div class="mainButton country-card__select flex jc ac main bold6" @click="openCountryPicker">
-                    {{ $t('选择国家') }}
-                </div>
-            </section>
+                    <button type="button" class="mainButton country-card__select flex jc ac main bold6" @click="openCountryPicker">
+                        {{ $t('选择国家') }}
+                    </button>
+                </section>
 
-            <div class="nft-select flex jb ac mt40 size28" @click="openNftPicker">
-                <span>{{ $t('选择NFT') }}</span>
-                <span class="flex ac yellow">
-                    {{ selectedNft?.name || $t('请选择') }}
-                    <van-icon name="arrow" class="nft-select__arrow ml10" />
-                </span>
-            </div>
-
-            <section class="amount-card mt30">
-                <div class="flex jb ac size24">
-                    <span class="bold5">{{ $t('绑定金额') }}</span>
-                </div>
-                <div class="amount-card__input flex jb ac">
-                    <input v-model="amount" type="number" inputmode="decimal" placeholder="0.00" :aria-label="$t('绑定金额')" class="flex1">
-                    <div class="amount-card__currency flex ac bold6 size28">
-                        <img :src="usdtIcon" alt="" class="img32 mr6">
-                        USDT
-                    </div>
-                </div>
-                <div class="amount-card__line"></div>
-                <div class="flex jb ac mt20 size24">
-                    <span class="red">≈ <span v-init="estimatedAix"></span> AIX</span>
-                    <span class="flex ac">
-                        <img :src="walletIcon" alt="" class="img24 mr8">
-                        <span v-init="userInfo?.balance_aix"></span> AIX
-                        <span class="green ml10" @click="inputAll">{{ $t('全部') }}</span>
+                <button type="button" class="nft-select flex jb ac mt40 size28" @click="openNftPicker">
+                    <span>{{ $t('选择NFT') }}</span>
+                    <span class="flex ac yellow">
+                        {{ selectedNft?.name || $t('请选择') }}
+                        <van-icon name="arrow" class="nft-select__arrow ml10" />
                     </span>
-                </div>
-                <div class="amount-card__rate size24 opc5 mt30">
-                    {{ $t('参考汇率') }}：1 USDT ≈ <span v-if="price.isGreaterThan(0)" v-init="aixRate"></span><span v-else>--</span> AIX
-                </div>
-                <div class="amount-card__password flex jb ac size26">
-                    <label for="benefit-pay-password">{{ $t('支付密码') }}</label>
-                    <input id="benefit-pay-password" v-model="payPassword" type="password" inputmode="numeric" autocomplete="current-password" :placeholder="$t('请输入')" class="flex1">
-                </div>
-            </section>
+                </button>
 
-            <div class="mainBtn benefit-submit flex jc ac bold6 size32 mt40" @click="submit">
-                {{ $t('立即绑定') }}
-            </div>
-            <div class="mainButton benefit-list flex jc ac main bold6 size28 mt20" @click="routerPush('/benefit/bindings')">
+                <section class="amount-card mt30">
+                    <div class="flex jb ac size24">
+                        <span class="bold5">{{ $t('绑定金额') }}</span>
+                    </div>
+                    <div class="amount-card__input flex jb ac">
+                        <input v-model="amount" type="number" inputmode="decimal" :placeholder="amountPlaceholder" :aria-label="$t('绑定金额')" class="flex1">
+                        <div class="amount-card__currency flex ac bold6 size28">
+                            <img :src="usdtIcon" alt="" class="img32 mr6">
+                            USDT
+                        </div>
+                    </div>
+                    <div class="amount-card__line"></div>
+                    <div class="flex jb ac mt20 size24">
+                        <span class="red">≈ <span v-init="estimatedAix"></span> AIX</span>
+                        <span class="flex ac">
+                            <img :src="walletIcon" alt="" class="img24 mr8">
+                            <span v-init="userInfo?.balance_aix"></span> AIX
+                            <button type="button" class="amount-card__all green ml10 size24" @click="inputAll">{{ $t('全部') }}</button>
+                        </span>
+                    </div>
+                    <div class="amount-card__rate size24 opc5 mt30">
+                        {{ $t('参考汇率') }}：1 USDT ≈ <span v-if="price.isGreaterThan(0)" v-init="aixRate"></span><span v-else>--</span> AIX
+                    </div>
+                    <p v-if="bindingConfigInvalid" class="amount-card__limit-status size24 mt20">
+                        {{ $t('绑定额度未配置') }}
+                    </p>
+                    <div class="amount-card__password flex jb ac size26">
+                        <label for="benefit-pay-password">{{ $t('支付密码') }}</label>
+                        <input id="benefit-pay-password" v-model="payPassword" type="password" inputmode="numeric" autocomplete="current-password" :placeholder="$t('请输入')" class="flex1">
+                    </div>
+                </section>
+            </fieldset>
+
+            <button type="button" class="mainBtn benefit-submit flex jc ac bold6 size32 mt40"
+                :disabled="primaryLoading || submitting || (canBind && bindingConfigInvalid)" @click="onPrimaryAction">
+                {{ primaryButtonText }}
+            </button>
+            <button type="button" class="mainButton benefit-list flex jc ac main bold6 size28 mt20"
+                :disabled="!canBind" @click="routerPush('/benefit/bindings')">
                 {{ $t('绑定列表') }}
-            </div>
+            </button>
             <div class="gap100"></div>
         </main>
     </div>
 
-    <CusPicker v-model:show="countryPickerShow" :list="countries" :default-index="countryPickerCurrent" :is-item-disabled="isCountryDisabled" allow-empty :title="$t('请选择国家')" @change="onCountryChange">
+    <CusPicker v-if="canBind" v-model:show="countryPickerShow" :list="countries" :default-index="countryPickerCurrent" :is-item-disabled="isCountryDisabled" allow-empty :title="$t('请选择国家')" @change="onCountryChange">
         <template #default="{ item }">
             <div class="flex jc ac">
                 <img v-if="getCountryFlag(item)" :src="getCountryFlag(item)" :alt="item.name" class="img48 mr10" @error="onCountryLogoError(item.id)">
@@ -81,7 +88,7 @@
         </template>
     </CusPicker>
 
-    <CusPicker v-model:show="nftPickerShow" :list="unboundNfts" :default-index="nftPickerCurrent" allow-empty :title="$t('选择NFT')" @change="nftPickerCurrent = $event">
+    <CusPicker v-if="canBind" v-model:show="nftPickerShow" :list="unboundNfts" :default-index="nftPickerCurrent" allow-empty :title="$t('选择NFT')" @change="nftPickerCurrent = $event">
         <template #default="{ item }">
             <div class="flex jc ac">
                 <img :src="item.image" :alt="item.name" class="img48 mr10">
@@ -95,14 +102,14 @@
 <script setup lang="ts">
 import CusPicker from '@/components/CusPicker/index.vue'
 import { apiConfig } from '@/api/home'
-import { apiBindCountry, apiNftOrders, apiNftShops } from '@/api/nft'
+import { apiBindCountry, apiNftBindingConfig, apiNftOrders, apiNftShops } from '@/api/nft'
 import { useUserStore } from '@/store'
 import { routerPush } from '@/router'
 import { t } from '@/locale'
 import { message } from '@/utils/message'
 import BigNumber from 'bignumber.js'
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
 import cardFrame from '@/assets/benefit/benefit-card-frame.webp'
 import chinaFlag from '@/assets/benefit/china-flag.png'
 import pageBackground from '@/assets/benefit/page-background.webp'
@@ -125,6 +132,22 @@ interface Country {
 
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
+const profileState = ref<'loading' | 'ready' | 'error'>('loading')
+const canBind = computed(() => profileState.value === 'ready' && Boolean(userInfo.value?.mall_mobile))
+const bindingConfigState = ref<'loading' | 'ready' | 'error'>('loading')
+const bindingAmountRange = shallowRef<{ min: BigNumber; max: BigNumber }>()
+const bindingConfigInvalid = computed(() => bindingConfigState.value === 'ready' && !bindingAmountRange.value)
+const amountPlaceholder = computed(() => {
+    const range = bindingAmountRange.value
+    return range ? `${range.min.toFixed()} ~ ${range.max.toFixed()}` : '0.00'
+})
+const primaryLoading = computed(() => profileState.value === 'loading'
+    || (canBind.value && bindingConfigState.value === 'loading'))
+const primaryButtonText = computed(() => {
+    if (primaryLoading.value) return t('加载中...')
+    if (profileState.value === 'error' || (canBind.value && bindingConfigState.value === 'error')) return t('重新加载')
+    return t(canBind.value ? '立即绑定' : '请绑定商城账户')
+})
 const countries = ref<Country[]>([])
 const countryPickerShow = ref(false)
 const countryPickerCurrent = ref(-1)
@@ -203,11 +226,30 @@ const inputAll = () => {
     amount.value = balance.times(price.value).decimalPlaces(6, BigNumber.ROUND_DOWN).toFixed()
 }
 
+const loadBindingConfig = async () => {
+    bindingConfigState.value = 'loading'
+    try {
+        const config = await apiNftBindingConfig()
+        const min = new BigNumber(config?.mall_bind_amount_min ?? NaN)
+        const max = new BigNumber(config?.mall_bind_amount_max ?? NaN)
+        bindingAmountRange.value = min.isFinite() && max.isFinite() && min.gt(0) && max.gte(min) ? { min, max } : undefined
+        bindingConfigState.value = 'ready'
+    } catch {
+        bindingConfigState.value = 'error'
+    }
+}
+
 const submit = async () => {
-    if (submitting.value) return
+    if (!canBind.value || submitting.value) return
+    const range = bindingAmountRange.value
+    if (bindingConfigState.value !== 'ready' || !range) return
     if (!selectedCountry.value) return message(t('请选择国家'))
     if (!selectedNft.value) return message(t('选择NFT'))
     if (String(amount.value).trim() === '') return message(t('请输入绑定金额'))
+    const submittedAmount = new BigNumber(amount.value).decimalPlaces(6, BigNumber.ROUND_DOWN)
+    if (!submittedAmount.isFinite() || submittedAmount.lt(range.min) || submittedAmount.gt(range.max)) {
+        return message(t('单笔金额须在 {range} USDT 之间', { range: amountPlaceholder.value }))
+    }
     if (!payPassword.value) return message(t('请输入支付密码'))
 
     submitting.value = true
@@ -215,7 +257,7 @@ const submit = async () => {
         await apiBindCountry({
             shop_id: selectedCountry.value.id,
             node_order_id: selectedNft.value.id,
-            amount: Number(new BigNumber(amount.value).toFixed(6, BigNumber.ROUND_DOWN)),
+            amount: submittedAmount.toNumber(),
             pay_password: payPassword.value
         })
         message(t('绑定成功'), 'success')
@@ -231,10 +273,31 @@ const submit = async () => {
     }
 }
 
-onMounted(async () => {
-    const [config] = await Promise.allSettled([apiConfig(), loadCountries(), loadNfts(), userStore.loadUserInfo()])
+const loadBindingPage = async () => {
+    profileState.value = 'loading'
+    try {
+        await userStore.loadUserInfo()
+    } catch {
+        profileState.value = 'error'
+        return
+    }
+
+    profileState.value = 'ready'
+    if (!canBind.value) return
+
+    const [config] = await Promise.allSettled([apiConfig(), loadCountries(), loadNfts(), loadBindingConfig()])
     if (config.status === 'fulfilled') aixPrice.value = String((config.value as any)?.aix_price || 0)
-})
+}
+
+const onPrimaryAction = () => {
+    if (primaryLoading.value) return
+    if (profileState.value === 'error') return loadBindingPage()
+    if (!canBind.value) return routerPush('/user/bind/mall')
+    if (bindingConfigState.value === 'error') return loadBindingConfig()
+    return submit()
+}
+
+onMounted(loadBindingPage)
 </script>
 
 <style lang="scss" scoped>
@@ -249,6 +312,23 @@ onMounted(async () => {
     z-index: 1;
     padding-top: 90px;
     padding-bottom: 30px;
+
+    button {
+        font-family: inherit;
+
+        &:disabled { cursor: default; }
+    }
+}
+
+.benefit-fields {
+    min-width: 0;
+    border: 0;
+}
+
+.benefit-fields:disabled,
+.benefit-submit:disabled,
+.benefit-list:disabled {
+    opacity: 0.5;
 }
 
 .benefit-intro {
@@ -326,11 +406,13 @@ onMounted(async () => {
 }
 
 .nft-select {
+    width: 100%;
     height: 90px;
     padding: 0 30px;
     border: 1px solid #ffffff1a;
     border-radius: 999px;
     background: #ffffff1f;
+    color: inherit;
     cursor: pointer;
 
     &__arrow {
@@ -339,7 +421,7 @@ onMounted(async () => {
 }
 
 .amount-card {
-    height: 467px;
+    min-height: 467px;
     padding: 28px 30px 30px;
     border: 2px solid #ffffff1a;
     border-radius: 32px;
@@ -351,11 +433,11 @@ onMounted(async () => {
         input {
             min-width: 0;
             color: #fff;
-            font-size: 56px;
+            font-size: 40px;
             font-weight: 600;
 
             &::placeholder {
-                color: #ffffff4d;
+                color: #ffffff80;
             }
         }
     }
@@ -377,6 +459,17 @@ onMounted(async () => {
         color: #fff;
     }
 
+    &__limit-status {
+        color: #d2b496;
+        line-height: 1.4;
+    }
+
+    &__all {
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+
     &__password {
         height: 90px;
         margin-top: 36px;
@@ -395,9 +488,14 @@ onMounted(async () => {
 
 .benefit-submit,
 .benefit-list {
+    width: 100%;
     height: 80px;
     border-radius: 999px;
     cursor: pointer;
+}
+
+.benefit-submit {
+    border: 0;
 }
 
 .benefit-background {

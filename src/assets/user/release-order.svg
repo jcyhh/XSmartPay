@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="frame" x2="0%" y2="100%">
+      <stop stop-color="#fff2d9" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#fff2d9" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="100%" y2="100%">
+      <stop stop-color="#ffe3a3"/>
+      <stop offset="1" stop-color="#e6a840"/>
+    </linearGradient>
+    <mask id="paper-detail" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+      <path fill="#fff" d="M0 0h64v64H0z"/>
+      <path d="M37 14v7a2 2 0 0 0 2 2h8M24 26h8m0 6v11m-5-5 5 5 5-5"
+        fill="none" stroke="#000" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect x=".8" y=".8" width="62.4" height="62.4" rx="19" fill="none" stroke="url(#frame)" stroke-width="1.6"/>
+  <path fill="url(#gold)" mask="url(#paper-detail)" d="M21 13.5h15.5c1 0 2 .4 2.7 1.1l6.7 6.7c.7.7 1.1 1.7 1.1 2.7v21a5.5 5.5 0 0 1-5.5 5.5h-21A5.5 5.5 0 0 1 15 45V19a5.5 5.5 0 0 1 6-5.5Z"/>
+</svg>

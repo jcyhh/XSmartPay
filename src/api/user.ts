@@ -13,6 +13,8 @@ export const apiUserInfo = async () => await apiGet('/api/users/my')
 
 export const apiUpdateUserInfo = async (params:any) => await apiPost('/api/users/my', params)
 
+export const apiBindMall = async (params: { mobile: string }) => await apiPost('/api/users/my/bind_mall', params)
+
 export const apiGoogleBind = async ():Promise<GoogleBindResponse> => {
     return await apiPost('/api/auth/google/bind') as unknown as GoogleBindResponse
 }

@@ -1,5 +1,15 @@
 // 商城绑定与绑定列表页面文案。
 const zh = {
+    '单笔金额须在 {range} USDT 之间': '单笔金额须在 {range} USDT 之间',
+    '绑定额度未配置': '绑定额度未配置',
+    '释放额度': '释放额度',
+    '实际到账': '实际到账',
+    '请绑定商城账户': '请绑定商城账户',
+    '商城账户': '商城账户',
+    '请输入手机号': '请输入手机号',
+    '绑定后不可更换': '绑定后不可更换',
+    '请先绑定钱包地址': '请先绑定钱包地址',
+    '请输入以 1 开头的 11 位手机号': '请输入以 1 开头的 11 位手机号',
     '绑定优质商城': '绑定优质商城',
     '持有并绑定指定 NFT，共享长期收益': '持有并绑定指定 NFT，共享长期收益',
     '绑定国家': '绑定国家',
@@ -19,6 +29,16 @@ const zh = {
 }
 
 const en = {
+    '单笔金额须在 {range} USDT 之间': 'Enter an amount within {range} USDT',
+    '绑定额度未配置': 'Binding amount range is not configured',
+    '释放额度': 'Released quota',
+    '实际到账': 'Credited',
+    '请绑定商城账户': 'Link your mall account',
+    '商城账户': 'Mall account',
+    '请输入手机号': 'Enter your mobile number',
+    '绑定后不可更换': 'The number cannot be changed once linked',
+    '请先绑定钱包地址': 'Link a wallet address first',
+    '请输入以 1 开头的 11 位手机号': 'Enter an 11-digit mobile number starting with 1',
     '绑定优质商城': 'Bind a Premium Store',
     '持有并绑定指定 NFT，共享长期收益': 'Hold and bind an eligible NFT to share long-term rewards',
     '绑定国家': 'Bound country',
@@ -38,6 +58,18 @@ const en = {
 }
 
 const hk = {
+    '已绑定': '已綁定',
+    '未绑定': '未綁定',
+    '单笔金额须在 {range} USDT 之间': '單筆金額須在 {range} USDT 之間',
+    '绑定额度未配置': '綁定額度未設定',
+    '释放额度': '釋放額度',
+    '实际到账': '實際到帳',
+    '请绑定商城账户': '請綁定商城帳戶',
+    '商城账户': '商城帳戶',
+    '请输入手机号': '請輸入手機號碼',
+    '绑定后不可更换': '綁定後不可更換',
+    '请先绑定钱包地址': '請先綁定錢包地址',
+    '请输入以 1 开头的 11 位手机号': '請輸入以 1 開頭的 11 位手機號碼',
     '绑定优质商城': '綁定優質商城',
     '持有并绑定指定 NFT，共享长期收益': '持有並綁定指定 NFT，共享長期收益',
     '绑定国家': '綁定國家',
@@ -57,6 +89,18 @@ const hk = {
 }
 
 const ja = {
+    '已绑定': '連携済み',
+    '未绑定': '未連携',
+    '单笔金额须在 {range} USDT 之间': '1件あたりの金額は {range} USDT の範囲で入力してください',
+    '绑定额度未配置': '連携金額の範囲が設定されていません',
+    '释放额度': '解除枠',
+    '实际到账': '実際の入金額',
+    '请绑定商城账户': 'ストアアカウントを連携してください',
+    '商城账户': 'ストアアカウント',
+    '请输入手机号': '携帯電話番号を入力',
+    '绑定后不可更换': '連携後は変更できません',
+    '请先绑定钱包地址': '先にウォレットアドレスを連携してください',
+    '请输入以 1 开头的 11 位手机号': '1で始まる11桁の携帯電話番号を入力してください',
     '绑定优质商城': '優良ストアを紐付け',
     '持有并绑定指定 NFT，共享长期收益': '対象のNFTを保有・紐付けして、長期収益を共有',
     '绑定国家': '紐付ける国',
@@ -76,6 +120,18 @@ const ja = {
 }
 
 const ko = {
+    '已绑定': '연결됨',
+    '未绑定': '미연결',
+    '单笔金额须在 {range} USDT 之间': '건당 금액은 {range} USDT 범위로 입력하세요',
+    '绑定额度未配置': '연결 금액 범위가 설정되지 않았습니다',
+    '释放额度': '해제 한도',
+    '实际到账': '실제 입금액',
+    '请绑定商城账户': '쇼핑몰 계정을 연결해 주세요',
+    '商城账户': '쇼핑몰 계정',
+    '请输入手机号': '휴대폰 번호를 입력하세요',
+    '绑定后不可更换': '연결 후에는 번호를 변경할 수 없습니다',
+    '请先绑定钱包地址': '먼저 지갑 주소를 연결하세요',
+    '请输入以 1 开头的 11 位手机号': '1로 시작하는 11자리 휴대폰 번호를 입력하세요',
     '绑定优质商城': '프리미엄 스토어 연결',
     '持有并绑定指定 NFT，共享长期收益': '지정된 NFT를 보유하고 연결하여 장기 수익을 공유하세요',
     '绑定国家': '연결 국가',
@@ -95,6 +151,18 @@ const ko = {
 }
 
 const ru = {
+    '已绑定': 'Привязан',
+    '未绑定': 'Не привязан',
+    '单笔金额须在 {range} USDT 之间': 'Введите сумму в диапазоне {range} USDT',
+    '绑定额度未配置': 'Диапазон суммы не настроен',
+    '释放额度': 'Сумма разблокировки',
+    '实际到账': 'Зачислено',
+    '请绑定商城账户': 'Привяжите аккаунт магазина',
+    '商城账户': 'Аккаунт магазина',
+    '请输入手机号': 'Введите номер телефона',
+    '绑定后不可更换': 'После привязки номер нельзя изменить',
+    '请先绑定钱包地址': 'Сначала привяжите адрес кошелька',
+    '请输入以 1 开头的 11 位手机号': 'Введите 11-значный номер телефона, начинающийся с 1',
     '绑定优质商城': 'Привязка премиального магазина',
     '持有并绑定指定 NFT，共享长期收益': 'Храните и привязывайте указанный NFT, чтобы получать долгосрочный доход',
     '绑定国家': 'Страна привязки',
@@ -114,6 +182,18 @@ const ru = {
 }
 
 const hi = {
+    '已绑定': 'लिंक किया गया',
+    '未绑定': 'लिंक नहीं है',
+    '单笔金额须在 {range} USDT 之间': 'प्रति ऑर्डर {range} USDT के दायरे में राशि डालें',
+    '绑定额度未配置': 'बाइंडिंग राशि का दायरा सेट नहीं है',
+    '释放额度': 'रिलीज़ राशि',
+    '实际到账': 'वास्तविक जमा',
+    '请绑定商城账户': 'अपना मॉल खाता लिंक करें',
+    '商城账户': 'मॉल खाता',
+    '请输入手机号': 'मोबाइल नंबर डालें',
+    '绑定后不可更换': 'लिंक करने के बाद नंबर बदल नहीं सकते',
+    '请先绑定钱包地址': 'पहले वॉलेट पता लिंक करें',
+    '请输入以 1 开头的 11 位手机号': '1 से शुरू होने वाला 11 अंकों का मोबाइल नंबर डालें',
     '绑定优质商城': 'प्रीमियम स्टोर से लिंक करें',
     '持有并绑定指定 NFT，共享长期收益': 'निर्दिष्ट NFT रखें और लिंक करें, दीर्घकालिक आय साझा करें',
     '绑定国家': 'लिंक किया गया देश',
@@ -133,6 +213,18 @@ const hi = {
 }
 
 const ma = {
+    '已绑定': 'Dipautkan',
+    '未绑定': 'Belum dipautkan',
+    '单笔金额须在 {range} USDT 之间': 'Masukkan amaun dalam julat {range} USDT',
+    '绑定额度未配置': 'Julat amaun belum ditetapkan',
+    '释放额度': 'Kuota dilepaskan',
+    '实际到账': 'Jumlah diterima',
+    '请绑定商城账户': 'Pautkan akaun pusat beli-belah anda',
+    '商城账户': 'Akaun pusat beli-belah',
+    '请输入手机号': 'Masukkan nombor telefon bimbit',
+    '绑定后不可更换': 'Nombor tidak boleh ditukar selepas dipautkan',
+    '请先绑定钱包地址': 'Pautkan alamat dompet dahulu',
+    '请输入以 1 开头的 11 位手机号': 'Masukkan nombor telefon 11 digit yang bermula dengan 1',
     '绑定优质商城': 'Pautkan Kedai Premium',
     '持有并绑定指定 NFT，共享长期收益': 'Pegang dan pautkan NFT yang ditetapkan untuk berkongsi pulangan jangka panjang',
     '绑定国家': 'Negara dipautkan',
@@ -152,6 +244,18 @@ const ma = {
 }
 
 const id = {
+    '已绑定': 'Sudah ditautkan',
+    '未绑定': 'Belum ditautkan',
+    '单笔金额须在 {range} USDT 之间': 'Masukkan jumlah dalam rentang {range} USDT',
+    '绑定额度未配置': 'Rentang jumlah belum dikonfigurasi',
+    '释放额度': 'Kuota yang dilepas',
+    '实际到账': 'Jumlah diterima',
+    '请绑定商城账户': 'Tautkan akun mal Anda',
+    '商城账户': 'Akun mal',
+    '请输入手机号': 'Masukkan nomor ponsel',
+    '绑定后不可更换': 'Nomor tidak dapat diubah setelah ditautkan',
+    '请先绑定钱包地址': 'Tautkan alamat dompet terlebih dahulu',
+    '请输入以 1 开头的 11 位手机号': 'Masukkan nomor ponsel 11 digit yang diawali angka 1',
     '绑定优质商城': 'Tautkan Toko Premium',
     '持有并绑定指定 NFT，共享长期收益': 'Miliki dan tautkan NFT yang ditentukan untuk berbagi keuntungan jangka panjang',
     '绑定国家': 'Negara tertaut',
@@ -171,6 +275,18 @@ const id = {
 }
 
 const vi = {
+    '已绑定': 'Đã liên kết',
+    '未绑定': 'Chưa liên kết',
+    '单笔金额须在 {range} USDT 之间': 'Nhập số tiền trong khoảng {range} USDT',
+    '绑定额度未配置': 'Chưa cấu hình khoảng tiền liên kết',
+    '释放额度': 'Hạn mức đã giải phóng',
+    '实际到账': 'Thực nhận',
+    '请绑定商城账户': 'Hãy liên kết tài khoản cửa hàng',
+    '商城账户': 'Tài khoản cửa hàng',
+    '请输入手机号': 'Nhập số điện thoại',
+    '绑定后不可更换': 'Số điện thoại không thể thay đổi sau khi liên kết',
+    '请先绑定钱包地址': 'Hãy liên kết địa chỉ ví trước',
+    '请输入以 1 开头的 11 位手机号': 'Nhập số điện thoại 11 chữ số bắt đầu bằng 1',
     '绑定优质商城': 'Liên kết cửa hàng cao cấp',
     '持有并绑定指定 NFT，共享长期收益': 'Nắm giữ và liên kết NFT được chỉ định để chia sẻ lợi nhuận dài hạn',
     '绑定国家': 'Quốc gia liên kết',
@@ -190,6 +306,19 @@ const vi = {
 }
 
 const es = {
+    '已绑定': 'Vinculada',
+    '未绑定': 'Sin vincular',
+    '绑定钱包': 'Vincular billetera',
+    '单笔金额须在 {range} USDT 之间': 'Ingresa un importe entre {range} USDT',
+    '绑定额度未配置': 'El rango de importes no está configurado',
+    '释放额度': 'Cupo liberado',
+    '实际到账': 'Importe abonado',
+    '请绑定商城账户': 'Vincula tu cuenta de la tienda',
+    '商城账户': 'Cuenta de la tienda',
+    '请输入手机号': 'Ingresa tu número móvil',
+    '绑定后不可更换': 'El número no se puede cambiar una vez vinculado',
+    '请先绑定钱包地址': 'Vincula primero una dirección de monedero',
+    '请输入以 1 开头的 11 位手机号': 'Ingresa un número móvil de 11 dígitos que empiece por 1',
     '绑定优质商城': 'Vincular tienda prémium',
     '持有并绑定指定 NFT，共享长期收益': 'Mantén y vincula el NFT indicado para compartir ingresos a largo plazo',
     '绑定国家': 'País vinculado',
@@ -215,6 +344,19 @@ const es = {
 }
 
 const tr = {
+    '已绑定': 'Bağlı',
+    '未绑定': 'Bağlı değil',
+    '绑定钱包': 'Cüzdanı bağla',
+    '单笔金额须在 {range} USDT 之间': '{range} USDT aralığında bir tutar girin',
+    '绑定额度未配置': 'Bağlama tutarı aralığı yapılandırılmadı',
+    '释放额度': 'Serbest bırakılan kota',
+    '实际到账': 'Hesaba geçen',
+    '请绑定商城账户': 'Mağaza hesabınızı bağlayın',
+    '商城账户': 'Mağaza hesabı',
+    '请输入手机号': 'Cep telefonu numaranızı girin',
+    '绑定后不可更换': 'Numara bağlandıktan sonra değiştirilemez',
+    '请先绑定钱包地址': 'Önce cüzdan adresinizi bağlayın',
+    '请输入以 1 开头的 11 位手机号': '1 ile başlayan 11 haneli bir cep telefonu numarası girin',
     '绑定优质商城': 'Premium Mağazayı Bağla',
     '持有并绑定指定 NFT，共享长期收益': 'Belirtilen NFT’yi tutup bağlayarak uzun vadeli geliri paylaşın',
     '绑定国家': 'Bağlı ülke',
@@ -240,6 +382,19 @@ const tr = {
 }
 
 const th = {
+    '已绑定': 'เชื่อมโยงแล้ว',
+    '未绑定': 'ยังไม่เชื่อมโยง',
+    '绑定钱包': 'เชื่อมโยงกระเป๋าเงิน',
+    '单笔金额须在 {range} USDT 之间': 'ระบุจำนวนเงินในช่วง {range} USDT',
+    '绑定额度未配置': 'ยังไม่ได้กำหนดช่วงจำนวนเงิน',
+    '释放额度': 'โควตาที่ปลดล็อก',
+    '实际到账': 'ยอดที่ได้รับจริง',
+    '请绑定商城账户': 'เชื่อมโยงบัญชีร้านค้าของคุณ',
+    '商城账户': 'บัญชีร้านค้า',
+    '请输入手机号': 'กรอกเบอร์มือถือ',
+    '绑定后不可更换': 'เปลี่ยนเบอร์ไม่ได้หลังจากเชื่อมโยงแล้ว',
+    '请先绑定钱包地址': 'เชื่อมโยงที่อยู่กระเป๋าเงินก่อน',
+    '请输入以 1 开头的 11 位手机号': 'กรอกเบอร์มือถือ 11 หลักที่ขึ้นต้นด้วย 1',
     '绑定优质商城': 'ผูกร้านค้าพรีเมียม',
     '持有并绑定指定 NFT，共享长期收益': 'ถือครองและผูก NFT ที่กำหนดเพื่อแบ่งปันผลตอบแทนระยะยาว',
     '绑定国家': 'ประเทศที่ผูก',
@@ -265,6 +420,21 @@ const th = {
 }
 
 const fr = {
+    '已绑定': 'Associé',
+    '未绑定': 'Non associé',
+    '绑定钱包': 'Associer un portefeuille',
+    '加载中...': 'Chargement…',
+    '确认': 'Confirmer',
+    '单笔金额须在 {range} USDT 之间': 'Saisissez un montant dans la plage {range} USDT',
+    '绑定额度未配置': 'La plage de montants n’est pas configurée',
+    '释放额度': 'Quota débloqué',
+    '实际到账': 'Montant crédité',
+    '请绑定商城账户': 'Associez votre compte boutique',
+    '商城账户': 'Compte boutique',
+    '请输入手机号': 'Saisissez votre numéro mobile',
+    '绑定后不可更换': 'Le numéro ne peut plus être modifié après association',
+    '请先绑定钱包地址': 'Associez d’abord une adresse de portefeuille',
+    '请输入以 1 开头的 11 位手机号': 'Saisissez un numéro mobile de 11 chiffres commençant par 1',
     '绑定优质商城': 'Associer une boutique premium',
     '持有并绑定指定 NFT，共享长期收益': 'Détenez et associez le NFT indiqué pour partager des revenus à long terme',
     '绑定国家': 'Pays associé',
