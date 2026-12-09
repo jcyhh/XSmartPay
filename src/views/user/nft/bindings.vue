@@ -18,8 +18,18 @@
                         </div>
                         <div class="binding-card__exchange size24">≈ <span v-init="item.aix_amount"></span> AIX</div>
 
-                        <div class="binding-card__nft size24">{{ $t('绑定NFT') }}：{{ item.nft_name }}</div>
-                        <div class="binding-card__date size24">{{ formatDate(item.created_at) }}</div>
+                        <div class="binding-card__details size24">
+                            <div class="binding-card__detail-row">
+                                <span>{{ $t('绑定NFT') }}：{{ item.nft_name }}</span>
+                                <span class="binding-card__date">{{ formatDate(item.created_at) }}</span>
+                            </div>
+                            <div v-if="item.card && (item.card.product_name || item.card.card_number)" class="binding-card__detail-row">
+                                <span>
+                                    {{ $t('虚拟卡') }}<template v-if="item.card.product_name">：{{ item.card.product_name }}</template>
+                                </span>
+                                <bdi v-if="item.card.card_number" dir="ltr" class="binding-card__number">{{ item.card.card_number }}</bdi>
+                            </div>
+                        </div>
                         <div class="binding-card__divider"></div>
 
                         <table class="binding-card__earnings size24">
@@ -57,6 +67,7 @@ import CusEmpty from '@/components/CusEmpty/index.vue'
 import cardFrame from '@/assets/benefit/benefit-card-frame-large.webp'
 import chinaFlag from '@/assets/benefit/china-flag.png'
 import usdtIcon from '@/assets/common/usdt.png'
+import type { MallBindingCard } from '@/api/nft'
 import { assetAXE, assetUSDT } from '@/config'
 import { useLoadList } from '@/hooks/useLoadList'
 import { usePullRefresh } from '@/hooks/usePullRefresh'
@@ -71,6 +82,7 @@ interface BindingRecord {
     amount: number | string
     aix_amount: number | string
     nft_name: string
+    card?: MallBindingCard | null
     created_at: string
     total_income: number | string
     today_income: number | string
@@ -107,7 +119,7 @@ onMounted(loadList)
     position: relative;
     flex: none;
     min-height: 429px;
-    padding: 298px 30px 26px;
+    padding: 211px 30px 26px;
     color: #fff;
 
     &__frame {
@@ -177,25 +189,35 @@ onMounted(loadList)
         color: #ff2e26;
     }
 
-    &__nft {
-        position: absolute;
-        top: 212px;
-        left: 30px;
+    &__details {
+        position: relative;
+        display: grid;
+        gap: 8px;
+        line-height: 1.4;
+    }
+
+    &__detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    &__date,
+    &__number {
+        flex-shrink: 0;
+        white-space: nowrap;
     }
 
     &__date {
-        position: absolute;
-        top: 211px;
-        right: 30px;
         color: rgba(255, 255, 255, .5);
     }
 
     &__divider {
-        position: absolute;
-        top: 276px;
-        left: 30px;
-        right: 30px;
+        position: relative;
         height: 1px;
+        margin: 31px 0 21px;
         background: rgba(255, 255, 255, .2);
     }
 

@@ -16,13 +16,6 @@
             <p class="size24 opc6 mt20">{{ $t('绑定后不可更换') }}</p>
         </template>
 
-        <template v-else-if="!userInfo?.address">
-            <p class="size28">{{ $t('请先绑定钱包地址') }}</p>
-            <button type="button" class="mainBtn mt60 bold5" @click="routerPush('/bindAddress')">
-                {{ $t('绑定钱包') }}
-            </button>
-        </template>
-
         <form v-else @submit.prevent="submit">
             <div class="cell flex ac">
                 <input v-model.trim="mobile" type="tel" inputmode="numeric" autocomplete="tel-national"
@@ -43,7 +36,7 @@ import { storeToRefs } from 'pinia'
 import CusNav from '@/components/CusNav/index.vue'
 import { apiBindMall } from '@/api/user'
 import { t } from '@/locale'
-import { router, routerGo, routerPush } from '@/router'
+import { router, routerGo } from '@/router'
 import { useUserStore } from '@/store'
 import { message } from '@/utils/message'
 
@@ -67,7 +60,7 @@ const loadProfile = async () => {
 }
 
 const submit = async () => {
-    if (submitting.value || !userInfo.value?.address || userInfo.value?.mall_mobile) return
+    if (submitting.value || userInfo.value?.mall_mobile) return
     if (!/^1[0-9]{10}$/.test(mobile.value)) return message(t('请输入以 1 开头的 11 位手机号'))
 
     submitting.value = true

@@ -25,11 +25,22 @@
                     </button>
                 </section>
 
-                <button type="button" class="nft-select flex jb ac mt40 size28" @click="openNftPicker">
+                <button type="button" class="binding-select flex jb ac mt40 size28" @click="openNftPicker">
                     <span>{{ $t('选择NFT') }}</span>
                     <span class="flex ac yellow">
                         {{ selectedNft?.name || $t('请选择') }}
-                        <van-icon name="arrow" class="nft-select__arrow ml10" />
+                        <van-icon name="arrow" class="binding-select__arrow ml10" />
+                    </span>
+                </button>
+
+                <button type="button" class="binding-select flex jb ac mt30 size28"
+                    :disabled="loadingCards || submitting" @click="openCardPicker">
+                    <span class="flex0">{{ $t('选择虚拟卡') }}</span>
+                    <span class="binding-select__value flex ac yellow ml20">
+                        <span v-if="loadingCards">{{ $t('加载中...') }}</span>
+                        <span v-else-if="selectedCard" class="line1 tr">{{ formatCardLabel(selectedCard) }}</span>
+                        <span v-else>{{ $t('请选择') }}</span>
+                        <van-icon name="arrow" class="binding-select__arrow flex0 ml10" />
                     </span>
                 </button>
 
@@ -67,7 +78,7 @@
             </fieldset>
 
             <button type="button" class="mainBtn benefit-submit flex jc ac bold6 size32 mt40"
-                :disabled="primaryLoading || submitting || (canBind && bindingConfigInvalid)" @click="onPrimaryAction">
+                :disabled="primaryLoading || loadingCards || submitting || (canBind && bindingConfigInvalid)" @click="onPrimaryAction">
                 {{ primaryButtonText }}
             </button>
             <button type="button" class="mainButton benefit-list flex jc ac main bold6 size28 mt20"
@@ -97,12 +108,18 @@
         </template>
     </CusPicker>
 
+    <CusPicker v-if="canBind" ref="cardPicker" v-model:show="cardPickerShow" :list="availableCards" :title="$t('选择虚拟卡')" @change="onCardChange">
+        <template #default="{ item }">
+            <div class="binding-card-option line1 size28 bold5">{{ formatCardLabel(item) }}</div>
+        </template>
+    </CusPicker>
+
 </template>
 
 <script setup lang="ts">
 import CusPicker from '@/components/CusPicker/index.vue'
 import { apiConfig } from '@/api/home'
-import { apiBindCountry, apiNftBindingConfig, apiNftOrders, apiNftShops } from '@/api/nft'
+import { apiBindCountry, apiMallBindingCards, apiNftBindingConfig, apiNftOrders, apiNftShops, type MallBindingCard } from '@/api/nft'
 import { useUserStore } from '@/store'
 import { routerPush } from '@/router'
 import { t } from '@/locale'
@@ -170,6 +187,17 @@ const nftPickerShow = ref(false)
 const nftPickerCurrent = ref(-1)
 const unboundNfts = ref<NftOrder[]>([])
 const selectedNft = computed(() => unboundNfts.value[nftPickerCurrent.value])
+const cardPicker = ref<InstanceType<typeof CusPicker>>()
+const cardPickerShow = ref(false)
+const loadingCards = ref(false)
+const availableCards = ref<MallBindingCard[]>([])
+const selectedCardId = ref<number>()
+const selectedCardIndex = computed(() => availableCards.value.findIndex(card => card.id === selectedCardId.value))
+const selectedCard = computed(() => availableCards.value[selectedCardIndex.value])
+const formatCardLabel = (card: MallBindingCard) => `${card.product_name}（**${card.card_number.slice(-4)}）`
+const onCardChange = (index: number) => {
+    selectedCardId.value = availableCards.value[index]?.id
+}
 const amount = ref<number | string>('')
 const payPassword = ref('')
 const submitting = ref(false)
@@ -220,6 +248,22 @@ const openNftPicker = async () => {
     nftPickerShow.value = true
 }
 
+const openCardPicker = async () => {
+    if (!canBind.value || loadingCards.value || submitting.value) return
+    loadingCards.value = true
+    try {
+        const { cards } = await apiMallBindingCards()
+        availableCards.value = cards
+        if (!selectedCard.value) selectedCardId.value = undefined
+        if (cards.length === 0) return message(t('暂无可选虚拟卡'))
+        cardPicker.value?.open(Math.max(0, selectedCardIndex.value))
+    } catch {
+        // 请求拦截器统一展示接口错误。
+    } finally {
+        loadingCards.value = false
+    }
+}
+
 const inputAll = () => {
     const balance = new BigNumber(userInfo.value?.balance_aix ?? 0)
     if (!price.value.isGreaterThan(0) || !balance.isFinite()) return
@@ -240,11 +284,12 @@ const loadBindingConfig = async () => {
 }
 
 const submit = async () => {
-    if (!canBind.value || submitting.value) return
+    if (!canBind.value || loadingCards.value || submitting.value) return
     const range = bindingAmountRange.value
     if (bindingConfigState.value !== 'ready' || !range) return
     if (!selectedCountry.value) return message(t('请选择国家'))
     if (!selectedNft.value) return message(t('选择NFT'))
+    if (!selectedCard.value) return message(t('选择虚拟卡'))
     if (String(amount.value).trim() === '') return message(t('请输入绑定金额'))
     const submittedAmount = new BigNumber(amount.value).decimalPlaces(6, BigNumber.ROUND_DOWN)
     if (!submittedAmount.isFinite() || submittedAmount.lt(range.min) || submittedAmount.gt(range.max)) {
@@ -257,6 +302,7 @@ const submit = async () => {
         await apiBindCountry({
             shop_id: selectedCountry.value.id,
             node_order_id: selectedNft.value.id,
+            card_id: selectedCard.value.id,
             amount: submittedAmount.toNumber(),
             pay_password: payPassword.value
         })
@@ -265,6 +311,7 @@ const submit = async () => {
         payPassword.value = ''
         nftPickerCurrent.value = -1
         unboundNfts.value = []
+        selectedCardId.value = undefined
         await Promise.allSettled([loadNfts(), userStore.loadUserInfo()])
     } catch {
         // 请求拦截器统一展示接口错误。
@@ -405,7 +452,7 @@ onMounted(loadBindingPage)
     }
 }
 
-.nft-select {
+.binding-select {
     width: 100%;
     height: 90px;
     padding: 0 30px;
@@ -415,9 +462,17 @@ onMounted(loadBindingPage)
     color: inherit;
     cursor: pointer;
 
+    &__value {
+        min-width: 0;
+    }
+
     &__arrow {
         color: #ffffff80;
     }
+}
+
+.binding-card-option {
+    padding: 0 24px;
 }
 
 .amount-card {
