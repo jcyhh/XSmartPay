@@ -19,16 +19,8 @@
                         <div class="binding-card__exchange size24">≈ <span v-init="item.aix_amount"></span> AIX</div>
 
                         <div class="binding-card__details size24">
-                            <div class="binding-card__detail-row">
-                                <span>{{ $t('绑定NFT') }}：{{ item.nft_name }}</span>
-                                <span class="binding-card__date">{{ formatDate(item.created_at) }}</span>
-                            </div>
-                            <div v-if="item.card && (item.card.product_name || item.card.card_number)" class="binding-card__detail-row">
-                                <span>
-                                    {{ $t('虚拟卡') }}<template v-if="item.card.product_name">：{{ item.card.product_name }}</template>
-                                </span>
-                                <bdi v-if="item.card.card_number" dir="ltr" class="binding-card__number">{{ item.card.card_number }}</bdi>
-                            </div>
+                            <span>{{ $t('绑定NFT') }}：{{ item.nft_name }}</span>
+                            <span class="binding-card__date">{{ formatDate(item.created_at) }}</span>
                         </div>
                         <div class="binding-card__divider"></div>
 
@@ -67,7 +59,6 @@ import CusEmpty from '@/components/CusEmpty/index.vue'
 import cardFrame from '@/assets/benefit/benefit-card-frame-large.webp'
 import chinaFlag from '@/assets/benefit/china-flag.png'
 import usdtIcon from '@/assets/common/usdt.png'
-import type { MallBindingCard } from '@/api/nft'
 import { assetAXE, assetUSDT } from '@/config'
 import { useLoadList } from '@/hooks/useLoadList'
 import { usePullRefresh } from '@/hooks/usePullRefresh'
@@ -82,7 +73,6 @@ interface BindingRecord {
     amount: number | string
     aix_amount: number | string
     nft_name: string
-    card?: MallBindingCard | null
     created_at: string
     total_income: number | string
     today_income: number | string
@@ -191,26 +181,17 @@ onMounted(loadList)
 
     &__details {
         position: relative;
-        display: grid;
-        gap: 8px;
-        line-height: 1.4;
-    }
-
-    &__detail-row {
         display: flex;
         justify-content: space-between;
         align-items: baseline;
         gap: 16px;
+        line-height: 1.4;
         overflow-wrap: anywhere;
     }
 
-    &__date,
-    &__number {
+    &__date {
         flex-shrink: 0;
         white-space: nowrap;
-    }
-
-    &__date {
         color: rgba(255, 255, 255, .5);
     }
 

@@ -10,8 +10,10 @@
 
     <img
         ref="kefu"
-        src="@/assets/kefu.png"
+        :src="isHome ? homeSupport : support"
+        :alt="$t('客服')"
         class="kefu"
+        :class="{ 'home-kefu': isHome, 'home-kefu-start': isHome && !kefuMoved }"
         :style="kefuStyle"
         v-show="token"
         @click="openKefu"
@@ -31,6 +33,9 @@ import { checkChain, getConnectedAddress } from './dapp';
 import detectEthereumProvider from '@metamask/detect-provider';
 import { computed, onMounted, ref } from 'vue';
 import { apiConfig } from './api/home';
+import { useRoute } from 'vue-router';
+import support from '@/assets/kefu.png';
+import homeSupport from '@/assets/home/redesign/support.webp';
 // import { openLink } from './utils';
 
 const dappStore = useDappStore()
@@ -41,6 +46,8 @@ const { isH5 } = storeToRefs(appStore)
 
 const userStore = useUserStore()
 const { token } = storeToRefs(userStore)
+const route = useRoute()
+const isHome = computed(() => route.path === '/home/index')
 
 let ethereum:any = null
 const kefu = ref<HTMLImageElement>()
@@ -72,6 +79,7 @@ const kefuLeft = ref(defaultKefuPosition.left)
 const kefuTop = ref(defaultKefuPosition.top)
 const kefuDragging = ref(false)
 const kefuReady = ref(false)
+const kefuMoved = ref(false)
 const dragOffsetX = ref(0)
 const dragOffsetY = ref(0)
 
@@ -111,22 +119,24 @@ const snapKefuToEdge = (left: number, top: number) => {
 }
 
 const kefuStyle = computed(() => ({
-    left: `${kefuLeft.value}px`,
-    top: `${kefuTop.value}px`,
+    left: isHome.value && !kefuMoved.value ? undefined : `${kefuLeft.value}px`,
+    top: isHome.value && !kefuMoved.value ? undefined : `${kefuTop.value}px`,
     transition: !kefuReady.value || kefuDragging.value ? 'none' : 'left 0.3s ease, top 0.3s ease'
 }))
 
 const onKefuTouchStart = (event: TouchEvent) => {
     const touch = event.touches[0]
     if (!touch) return
+    const position = kefu.value?.getBoundingClientRect()
     kefuDragging.value = true
-    dragOffsetX.value = touch.clientX - kefuLeft.value
-    dragOffsetY.value = touch.clientY - kefuTop.value
+    dragOffsetX.value = touch.clientX - (position?.left ?? kefuLeft.value)
+    dragOffsetY.value = touch.clientY - (position?.top ?? kefuTop.value)
 }
 
 const onKefuTouchMove = (event: TouchEvent) => {
     const touch = event.touches[0]
     if (!touch) return
+    kefuMoved.value = true
     const position = clampKefuPosition(
         touch.clientX - dragOffsetX.value,
         touch.clientY - dragOffsetY.value
@@ -209,5 +219,16 @@ if(isH5.value)init()
 	z-index: 100;
 	touch-action: none;
 	user-select: none;
+}
+.home-kefu {
+    width: 106px;
+    height: 106px;
+    border: 2px solid #facd6f;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.home-kefu-start {
+    right: 30px;
+    bottom: calc(168px + env(safe-area-inset-bottom));
 }
 </style>

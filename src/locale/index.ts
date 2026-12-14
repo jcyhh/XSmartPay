@@ -33,22 +33,23 @@ import hi from './modules/hi.json';
 import googleAuth from './googleAuth';
 import benefit from './benefit';
 import shopStaking from './shopStaking';
+import home from './home';
 
 const messages = {
-    en: {...en, ...enCommon, ...googleAuth.en, ...benefit.en, ...shopStaking.en},
-    ko: {...ko, ...koCommon, ...googleAuth.ko, ...benefit.ko, ...shopStaking.ko},
-    ja: {...ja, ...jaCommon, ...googleAuth.ja, ...benefit.ja, ...shopStaking.ja},
-    hk: {...hk, ...hkCommon, ...googleAuth.hk, ...benefit.hk, ...shopStaking.hk},
-    zh: {...zh, ...zhCommon, ...googleAuth.zh, ...benefit.zh, ...shopStaking.zh},
-    id: {...id, ...idCommon, ...googleAuth.id, ...benefit.id, ...shopStaking.id},
-    es: {...es, ...esCommon, ...googleAuth.es, ...benefit.es, ...shopStaking.es},
-    tr: {...tr, ...trCommon, ...googleAuth.tr, ...benefit.tr, ...shopStaking.tr},
-    vi: {...vi, ...viCommon, ...googleAuth.vi, ...benefit.vi, ...shopStaking.vi},
-    th: {...th, ...thCommon, ...googleAuth.th, ...benefit.th, ...shopStaking.th},
-    ru: {...ru, ...ruCommon, ...googleAuth.ru, ...benefit.ru, ...shopStaking.ru},
-    fr: {...fr, ...frCommon, ...googleAuth.fr, ...benefit.fr, ...shopStaking.fr},
-    ma: {...ma, ...maCommon, ...googleAuth.ma, ...benefit.ma, ...shopStaking.ma},
-    hi: {...hi, ...hiCommon, ...googleAuth.hi, ...benefit.hi, ...shopStaking.hi}
+    en: {...en, ...enCommon, ...googleAuth.en, ...benefit.en, ...shopStaking.en, ...home.en},
+    ko: {...ko, ...koCommon, ...googleAuth.ko, ...benefit.ko, ...shopStaking.ko, ...home.ko},
+    ja: {...ja, ...jaCommon, ...googleAuth.ja, ...benefit.ja, ...shopStaking.ja, ...home.ja},
+    hk: {...hk, ...hkCommon, ...googleAuth.hk, ...benefit.hk, ...shopStaking.hk, ...home.hk},
+    zh: {...zh, ...zhCommon, ...googleAuth.zh, ...benefit.zh, ...shopStaking.zh, ...home.zh},
+    id: {...id, ...idCommon, ...googleAuth.id, ...benefit.id, ...shopStaking.id, ...home.id},
+    es: {...es, ...esCommon, ...googleAuth.es, ...benefit.es, ...shopStaking.es, ...home.es},
+    tr: {...tr, ...trCommon, ...googleAuth.tr, ...benefit.tr, ...shopStaking.tr, ...home.tr},
+    vi: {...vi, ...viCommon, ...googleAuth.vi, ...benefit.vi, ...shopStaking.vi, ...home.vi},
+    th: {...th, ...thCommon, ...googleAuth.th, ...benefit.th, ...shopStaking.th, ...home.th},
+    ru: {...ru, ...ruCommon, ...googleAuth.ru, ...benefit.ru, ...shopStaking.ru, ...home.ru},
+    fr: {...fr, ...frCommon, ...googleAuth.fr, ...benefit.fr, ...shopStaking.fr, ...home.fr},
+    ma: {...ma, ...maCommon, ...googleAuth.ma, ...benefit.ma, ...shopStaking.ma, ...home.ma},
+    hi: {...hi, ...hiCommon, ...googleAuth.hi, ...benefit.hi, ...shopStaking.hi, ...home.hi}
 }
 
 

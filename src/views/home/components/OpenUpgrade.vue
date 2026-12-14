@@ -8,13 +8,13 @@
                 </div>
 
                 <div class="mt100 size48 bold tc" v-init="paymentAmount"></div>
-                <div class="size24 mt20 opc5 tc">升级补差金额({{ paymentAsset }})</div>
+                <div class="size24 mt20 opc5 tc">{{ $t('升级补差金额') }} ({{ paymentAsset }})</div>
                 
 
                 <div class="size28 bold6 mt100 mb30">{{ $t('支付方式') }}</div>
                 <CusPaytype v-model:paytype="paytype" :is-mixin="true" :show-axe="true"></CusPaytype>
 
-                <div class="mainBtn flex jc ac size28 main bold6 btn mt50" @click="submit">确认升级</div>
+                <div class="mainBtn flex jc ac size28 main bold6 btn mt50" @click="submit">{{ $t('确认升级') }}</div>
 
                 <div class="safeArea"></div>
                 

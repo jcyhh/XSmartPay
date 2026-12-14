@@ -1,110 +1,102 @@
 <template>
-    <img src="@/assets/login/bg.webp" class="pagebg animate__animated animate__slideInDown" style="position: absolute;">
-
-    <div class="rel pt30 pl30 pr30">
-        <div class="topcard">
-            <div class="flex ac">
-                <div class="mr20 logo">
-                    <img src="@/assets/user/1.png" class="logoImg">
-                </div>
-                <div class="flex1 flex jb ac">
-                    <div class="">
-                        <div class="size38 bold opc8">
-                            <span v-init="stats?.private_equity_amount"></span>
+    <main class="home-page">
+        <section class="home-banners">
+            <div v-if="messages?.length" class="ticker">
+                <span class="ticker-brand">
+                    <img src="@/assets/home/redesign/brand.webp" alt="">
+                </span>
+                <div class="ticker-messages" tabindex="0">
+                    <div ref="tickerTrack" class="ticker-track" :style="{ animationDuration: tickerDuration + 's' }">
+                        <div v-for="copy in 2" :key="copy" class="ticker-group" :aria-hidden="copy === 2 ? true : undefined">
+                            <span v-for="(item, index) in messages" :key="index">
+                                {{ $t('恭喜') }} "{{ item.user_email }}" {{ $t('开通') }} “{{ item.product_name }}” {{ $t('一卡付全球') }}
+                            </span>
                         </div>
-                        <div class="size30 opc5 mt10">{{ $t('总量') }}</div>
-                    </div>
-                    <div class="tr">
-                        <div class="size38 bold opc8">
-                            $<span v-init="stats?.aix_price"></span>
-                        </div>
-                        <div class="size30 opc5 mt10">{{ $t('实时币价') }}</div>
                     </div>
                 </div>
             </div>
-            <div class="totalValue mt40">
-                <span class="totalValuePrefix">≈$</span>
-                <span class="totalValueAmount" v-init="stats?.private_equity_price"></span>
-            </div>
-        </div>
-        <div class="flex mt30">
-            <div class="card card1 flex1 mr20">
-                <div class="flex ac">
-                    <img src="@/assets/common/usdt.png" class="img32 mr12">
-                    <div class="size24 bold6">{{ assetNFTC }}</div>
-                </div>
-                <div class="size30 bold6 main mt10">
-                    $<span v-init="stats?.nftc_price"></span>
-                </div>
-                <div class="size24 opc5 mt10">{{ $t('实时币价') }}</div>
-            </div>
-            <div class="card card1 flex1">
-                <div class="flex ac">
-                    <img src="@/assets/common/axe.webp" class="img32 mr12">
-                    <div class="size24 bold6">{{ assetAXE }}</div>
-                </div>
-                <div class="size30 bold6 main mt10">
-                    $<span v-init="stats?.axe_price"></span>
-                </div>
-                <div class="size24 opc5 mt10">{{ $t('实时币价') }}</div>
-            </div>
-        </div>
 
-        <div class="line mt30"></div>
-
-        <van-swipe class="notice" :show-indicators="false" :vertical="true" :autoplay="3000">
-            <van-swipe-item v-for="item in messages">
-                <div class="notice flex ac main size26 br">
-                    {{ $t('恭喜') }} "{{ item.user_email }}" {{ $t('开通') }} “{{ item.product_name }}” {{ $t('一卡付全球') }}
-                </div>
-            </van-swipe-item>
-        </van-swipe>
-
-        <div class="bannerBox">
-            <van-swipe class="bannerSwi" @change="onChange" :show-indicators="false" :autoplay="3000" v-if="banners.length>0">
-                <van-swipe-item v-for="item in banners">
-                    <img :src="item.img_url" class="bannerImg">
+            <van-swipe
+                v-if="banners.length"
+                class="banner-swiper"
+                :show-indicators="false"
+                :autoplay="3000"
+            >
+                <van-swipe-item v-for="(banner, index) in banners" :key="index">
+                    <img :src="banner.img_url" :alt="banner.title || ''" class="banner-image">
                 </van-swipe-item>
             </van-swipe>
-            <div class="flex ac dotbox" v-if="banners.length>0">
-                <div class="dot mr6" :class="bannerCur==index?'dotAct':''" v-for="(_item,index) in banners"></div>
-            </div>
-            <div class="bannerGap" v-else></div>
-        </div>
+        </section>
 
-        <div class="news mt40 flex jb ac" @click="routerPush('/notice')">
-            <img src="@/assets/home/1.png" class="img32">
-            <van-swipe class="newsNotice" :show-indicators="false" :vertical="true" :autoplay="3000">
-                <van-swipe-item v-for="item in noticeList">
-                    <div class="newsNotice line1 size24">
-                        <span @click.stop="routerPush(`/notice/${item.id}`)">{{ item.title }}</span>
-                    </div>
+        <section class="market">
+            <div class="aix-quote">
+                <div class="aix-values">
+                    <div v-init="stats?.private_equity_amount"></div>
+                    <div>≈$<span v-init="stats?.private_equity_price"></span></div>
+                </div>
+                <div class="aix-label">{{ assetAIX }} {{ $t('总量') }}</div>
+                <div class="aix-price">
+                    {{ $t('实时币价') }}：$<span v-init="stats?.aix_price"></span>
+                </div>
+            </div>
+
+            <div class="token-quote">
+                <div class="token-values">
+                    <div class="token-price">$<span v-init="stats?.nftc_price"></span></div>
+                    <div class="token-label">{{ $t('实时币价') }}</div>
+                </div>
+                <span class="token-name">
+                    <img src="@/assets/home/redesign/nftc.svg" alt="" class="img48">
+                    {{ assetNFTC }}
+                </span>
+            </div>
+
+            <div class="token-quote">
+                <div class="token-values">
+                    <div class="token-price">$<span v-init="stats?.axe_price"></span></div>
+                    <div class="token-label">{{ $t('实时币价') }}</div>
+                </div>
+                <span class="token-name">
+                    <img src="@/assets/home/redesign/axe.webp" alt="" class="img48">
+                    {{ assetAXE }}
+                </span>
+            </div>
+        </section>
+
+        <section class="announcements">
+            <RouterLink class="announcement-heading" to="/notice">
+                <h2>
+                    <img src="@/assets/home/redesign/announcement.svg" alt="" class="img36">
+                    {{ $t('平台公告') }}
+                </h2>
+                <span class="announcement-more">{{ $t('更多') }}</span>
+            </RouterLink>
+            <van-swipe
+                class="announcement-list"
+                :show-indicators="false"
+                :vertical="true"
+                :autoplay="3000"
+            >
+                <van-swipe-item v-for="item in noticeList" :key="item.id">
+                    <RouterLink class="announcement-link" :to="`/notice/${item.id}`">{{ item.title }}</RouterLink>
                 </van-swipe-item>
             </van-swipe>
-            <img src="@/assets/home/2.png" class="img24">
-        </div>
+        </section>
 
-        <!-- <div class="otc mt30 flex col jc" @click="routerPush('/otc')">
-            <div class="title size40 bold">{{ $t('OTC 交易') }}</div>
-            <div class="size24 opc5 mt10">{{ $t('安全便捷 自由买卖') }}</div>
-        </div> -->
-        <div class="otc mt30 flex col jc" @click="goToAix">
-            <div class="flex">
-                <div class="title size40 bold">AIX-Quant</div>
+        <!-- 购买节点入口暂时隐藏。
+        <Node></Node> -->
+
+        <section class="services">
+            <div class="quant" @click="goToAix">
+                <div class="quant-heading">
+                    <h2>AIX-Quant</h2>
+                    <span>{{ $t('双系统互联') }}</span>
+                </div>
+                <button class="mainBtn quant-button" type="button">{{ $t('点击进入') }}</button>
             </div>
-            <div class="size24 mt20">{{ $t('双系统互联·点击进入系统') }}</div>
-        </div>
-    </div>
-
-    <!-- 购买节点入口暂时隐藏。
-    <Node></Node> -->
-
-    <div class="pl30 pr30 mt40 rel">
-
-        <div class="mainCard mt40 rel">
-            <div class="size34 bold5 main">{{ appName }} {{ $t('开卡') }}</div>
+            <h2 class="cards-heading">{{ appName }} {{ $t('开卡') }}</h2>
             <Cards></Cards>
-        </div>
+        </section>
 
         <!-- 赚币宝入口暂时隐藏。
         <div class="flex ac mt40">
@@ -139,9 +131,7 @@
                 </div>
             </div>
         </div> -->
-    </div>
-
-    <div class="gap40"></div>
+    </main>
 
     <Popup v-model:show="show"></Popup>
 
@@ -162,8 +152,8 @@
 
 <script setup lang="ts">
 import { apiBanner, apiConfig, apiMessage } from '@/api/home';
-import { appName, assetAXE, assetNFTC } from '@/config';
-import { onMounted, ref } from 'vue';
+import { appName, assetAIX, assetAXE, assetNFTC } from '@/config';
+import { onMounted, ref, watch } from 'vue';
 import { routerPush } from '@/router';
 import { useNotice } from '@/hooks/useNotice';
 import Cards from './components/Cards.vue';
@@ -213,14 +203,12 @@ const loadStats = async () => {
     stats.value = await apiConfig()
 }
 
-// 轮博图
-const banners = ref<any[]>([])
-const bannerCur = ref(0)
-const loadBanner = async () => {
-    const res:any = await apiBanner()
-    banners.value = res.banners
+// 轮播图
+const banners = ref<{ img_url: string; title?: string }[]>([])
+const loadBanners = async () => {
+    const response = await apiBanner() as unknown as { banners?: typeof banners.value }
+    banners.value = response?.banners ?? []
 }
-const onChange = (e:number) => bannerCur.value = e
 
 // 通知
 const messages = ref()
@@ -228,13 +216,32 @@ const loadMessage = async () => {
     const res:any = await apiMessage(1)
     messages.value = res.list
 }
+const tickerTrack = ref<HTMLDivElement>()
+const tickerDuration = ref(20)
+const tickerSpeed = 42
+
+watch(tickerTrack, (track, _, onCleanup) => {
+    const group = track?.firstElementChild
+    if (!group) return
+
+    const updateDuration = () => {
+        const width = group.getBoundingClientRect().width
+        if (width > 0) tickerDuration.value = width / tickerSpeed
+    }
+    updateDuration()
+    if (typeof ResizeObserver === 'undefined') return
+
+    const observer = new ResizeObserver(updateDuration)
+    observer.observe(group)
+    onCleanup(() => observer.disconnect())
+}, { flush: 'post' })
 
 // 公告
 const { noticeList, loadNotice, loadNoticePop, showNoticePop, readNotice, noticePopInfo } = useNotice()
 
 onMounted(()=>{
     loadStats()
-    loadBanner()
+    loadBanners()
     loadMessage()
     loadNotice()
     loadNoticePop()
@@ -242,315 +249,335 @@ onMounted(()=>{
 </script>
 
 <style lang="scss" scoped>
-.line{
-    width: 100%;
-    height: 1px;
-    background-color: #D9D9D933;
+.home-page {
+    --home-gold: #f4b42a;
+    background-color: #000;
 }
-.notice{
-    width: 100%;
-    height: 100px;
+
+.home-banners {
+    position: relative;
+    height: 750px;
 }
-.noticecontent{
-    max-height: 60vh;
+
+.banner-swiper {
+    height: 100%;
+}
+
+.banner-image {
     width: 100%;
-    overflow-y: scroll;
-    &::-webkit-scrollbar{
+    height: 100%;
+    object-fit: cover;
+}
+
+.ticker {
+    position: fixed;
+    z-index: 10;
+    top: calc(109px + env(safe-area-inset-top));
+    right: 0;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 54px;
+    border-radius: 999px 0 0 999px;
+    background: linear-gradient(90deg, #3e2700ed, #211405a6);
+    -webkit-backdrop-filter: blur(20px) saturate(125%);
+    backdrop-filter: blur(20px) saturate(125%);
+    color: $main-color;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        padding: 1px 0 1px 1px;
+        border-radius: inherit;
+        background: linear-gradient(90deg, $main-color, #ffe5a57a 72%, #ffe5a533);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+    }
+}
+
+.ticker-messages {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    scrollbar-width: none;
+    font-size: 28px;
+    line-height: 36px;
+    white-space: nowrap;
+
+    &:focus-visible {
+        overflow-x: auto;
+    }
+
+    &:focus-visible .ticker-track {
+        animation-play-state: paused;
+    }
+}
+
+.ticker-track {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    height: 100%;
+    animation: ticker-left linear infinite;
+}
+
+.ticker-group {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    padding-right: 48px;
+}
+
+@keyframes ticker-left {
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.ticker-brand {
+    flex: 0 0 54px;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    background: url('@/assets/home/redesign/ticker-ring.svg') center no-repeat;
+    background-size: 54px 54px;
+
+    img {
+        width: 32.6px;
+        height: 25.1px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ticker-messages {
+        overflow-x: auto;
+    }
+
+    .ticker-track {
+        min-width: 100%;
+        animation: none;
+    }
+
+    .ticker-group[aria-hidden='true'] {
         display: none;
     }
 }
-.bannerBox{
-    width: 100%;
-    height: 320px;
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.1) 23.03%, #EFCD80 47.93%, rgba(255, 255, 255, 0.1) 76.97%);
-    border-radius: 20px;
-    overflow: hidden;
-    padding: 1px 0 0 1px;
-    position: relative;
-    .bannerGap{
-        width: 686px;
-        height: 316px;
-        border-radius: 20px;
-        background-color: #000000;
-    }
-    .bannerSwi{
-        width: 686px;
-        height: 316px;
-        border-radius: 20px;
-        overflow: hidden;
-        .bannerImg{
-            width: 686px;
-            height: 316px;
-            border-radius: 20px;
-            object-fit: cover;
-        }
-    }
-    .dotbox{
-        position: absolute;
-        bottom: 20px;
-        left: 40px;
-        z-index: 1;
-        .dot{
-            width: 6px;
-            height: 6px;
-            border-radius: 3px;
-            transition: all 0.3s;
-        }
-        .dotDef{
-            width: 6px;
-            background-color: #FFFFFF1A;
-        }
-        .dotAct{
-            width: 30px;
-            background-color: $main-color;
-        }
-    }
-}
-@property --border-angle {
-    syntax: '<angle>';
-    inherits: false;
-    initial-value: 0deg;
-}
 
-@keyframes borderGradientAngle {
-    to {
-        --border-angle: 360deg;
-    }
-}
-.topcard{
+.market {
     position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    padding: 30px 30px 50px 30px;
-    background: linear-gradient(100.27deg, #D3AC61 7.67%, #FFE7AB 28.43%, #D3AC61 92.33%);
-    border-radius: 20px;
-    color: #000000;
-    // &::before{
-    //     content: '';
-    //     position: absolute;
-    //     inset: 0;
-    //     z-index: 0;
-    //     pointer-events: none;
-    //     padding: 2px;
-    //     border-radius: inherit;
-    //     background:
-    //         conic-gradient(from var(--border-angle), transparent 0deg, transparent 38deg, rgba(255, 255, 255, 0.1) 52deg, #EFCD80 72deg, #FFE5A5 92deg, #EFCD80 112deg, rgba(255, 255, 255, 0.1) 132deg, transparent 150deg, transparent 360deg),
-    //         linear-gradient(52.79deg, rgba(255, 255, 255, 0.1) 21.58%, rgba(239, 205, 128, 0.45) 47.81%, rgba(255, 255, 255, 0.1) 78.42%);
-    //     animation: borderGradientAngle 4.8s linear infinite;
-    //     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    //     mask-composite: exclude;
-    //     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    //     -webkit-mask-composite: xor;
-    // }
-    // > *{
-    //     position: relative;
-    //     z-index: 1;
-    // }
-    .logo{
-        width: 88px;
-        height: 88px;
-        flex: 0 0 88px;
-        border-radius: 50%;
-        overflow: hidden;
-        position: relative;
-        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
-        .logoImg{
-            position: relative;
-            z-index: 0;
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        &::before{
-            content: '';
-            position: absolute;
-            inset: 0;
-            z-index: 1;
-            pointer-events: none;
-            border-radius: inherit;
-            background:
-                radial-gradient(circle at 30% 16%, rgba(255, 255, 255, 0.45) 0 13%, rgba(255, 255, 255, 0.18) 24%, transparent 44%),
-                linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, transparent 46%);
-            mix-blend-mode: screen;
-            opacity: 0.42;
-        }
-        &::after{
-            content: '';
-            position: absolute;
-            z-index: 2;
-            top: -28%;
-            bottom: -28%;
-            left: -85%;
-            width: 76%;
-            pointer-events: none;
-            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.08) 14%, rgba(255, 255, 255, 0.62) 50%, rgba(255, 229, 165, 0.22) 66%, transparent 100%);
-            transform: rotate(22deg);
-            filter: blur(1px);
-            opacity: 0;
-            animation: logoShine 5s ease-in-out infinite;
-        }
-    }
-}
-
-.totalValue{
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 8px;
-    min-width: 0;
-    font-size: 68px;
-    font-weight: 700;
-    line-height: 1.2;
+    display: grid;
+    gap: 20px;
+    margin: -48px 30px 0;
     font-variant-numeric: tabular-nums;
-    .totalValuePrefix{
-        flex-shrink: 0;
-        font-size: 32px;
-    }
-    .totalValueAmount{
-        min-width: 0;
-        overflow-wrap: anywhere;
-    }
 }
 
-@keyframes logoShine {
-    0%, 34% {
-        left: -85%;
-        opacity: 0;
-    }
-    45% {
-        opacity: 0.72;
-    }
-    66% {
-        left: 118%;
-        opacity: 0.48;
-    }
-    67%, 100% {
-        left: 118%;
-        opacity: 0;
-    }
-}
-.news{
-    height: 72px;
-    border-radius: 36px;
-    padding: 0 24px;
-    background: linear-gradient(#FFFFFF66, #00000000 50%);
-    box-shadow: 0px 4px 10px 0px #00000099 inset, 0px -4px 10px 0px #FFFFFF40 inset;
-    backdrop-filter: blur(10px);
-    border: 1px solid transparent;
-    position: relative;
-    &::before{
-        content: '';
-        position: absolute;
-        z-index: -1;
-        top: -1px;
-        left: -1px;
-        right: -1px;
-        bottom: -1px;
-        border-radius: 36px;
-        background: linear-gradient(#8F8F8F, #000000);
-        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        mask-composite: xor;
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        padding: 1px;
-    }
-
-    .newsNotice{
-        width: 550px;
-        height: 50px;
-        line-height: 50px;
-    }
-}
-.card{
-    border-radius: 30px;
+.aix-quote,
+.token-quote {
+    border-radius: 20px;
     padding: 30px;
-    background: linear-gradient(#FFE5A51F, #FFE5A500);
-    border: 1px solid transparent;
-    border-bottom: none;
-    position: relative;
-    &::before{
-        content: '';
-        position: absolute;
-        z-index: -1;
-        top: -1px;
-        left: -1px;
-        right: -1px;
-        bottom: -1px;
-        border-radius: 30px;
-        background: linear-gradient(#8F8F8F, #8F8F8F00);
-        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        mask-composite: xor;
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        padding: 1px;
-    }
-    .tag{
-        height: 48px;
-        border-radius: 24px;
-        padding: 0 12px;
-        background-color: #0000001A;
-        border: 1px solid rgba($color: #FFFFFF, $alpha: 0.5);
-    }
-    .cardLine{
-        width: 1px;
-        height: 80px;
-        background-color: #FFFFFF33;
+}
+
+.aix-quote {
+    min-height: 223px;
+    color: #6b420c;
+    background: linear-gradient(90deg, #ffe6b4, #fdc45d);
+}
+
+.aix-values {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 60px;
+    overflow-wrap: anywhere;
+}
+
+.aix-label {
+    color: #6b420c99;
+    font-size: 28px;
+    line-height: 39px;
+}
+
+.aix-price {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #d89756, #844a00);
+    color: $white;
+    font-size: 24px;
+    line-height: 34px;
+    overflow-wrap: anywhere;
+}
+
+.token-quote {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 161px;
+    border: 1px solid #cd8d4b80;
+    background-color: #cd8d4b1a;
+}
+
+.token-values {
+    min-width: 0;
+}
+
+.token-price {
+    font-size: 40px;
+    font-weight: 500;
+    line-height: 60px;
+    overflow-wrap: anywhere;
+}
+
+.token-label {
+    margin-top: 2px;
+    color: #ffffff99;
+    font-size: 28px;
+    line-height: 39px;
+}
+
+.token-name {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px 10px 10px;
+    border-radius: 999px;
+    background-color: #ffffff1a;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.announcements {
+    padding: 60px 30px;
+}
+
+.announcement-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: inherit;
+}
+
+.announcement-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 48px;
+
+    img {
+        flex-shrink: 0;
     }
 }
-.card1{
-    padding: 15px;
-    border-radius: 20px;
-    &::before{
-        border-radius: 20px;
-    }
+
+.announcement-more {
+    flex-shrink: 0;
+    color: var(--home-gold);
+    font-size: 24px;
+    text-decoration: underline;
 }
-.otc{
-    height: 190px;
-    background-image: url("@/assets/user/41.webp");
-    background-size: 100% 100%;
-    padding-left: 210px;
-    position: relative;
+
+.announcement-list {
+    height: 39px;
+    margin-top: 30px;
+}
+
+.announcement-link {
+    display: block;
     overflow: hidden;
-    border-radius: 20px;
-    .title{
-        display: inline-block;
-        background: linear-gradient(281.88deg, #FFF1BF 24.66%, #FFF1BF 37.09%, #FFCD48 39.28%, #FFF1BF 59.99%, #FFCD48 64.38%, #FFF1BF 75.34%);
-        -webkit-background-clip: text;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #ffffff80;
+    font-size: 28px;
+    line-height: 39px;
+}
+
+.services {
+    overflow: hidden;
+    padding: 30px 0 80px;
+    background-color: #ffc5621a;
+}
+
+.quant {
+    padding: 0 30px;
+}
+
+.quant-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 60px;
+
+    h2 {
+        font-weight: 600;
+        font-size: 40px;
+        line-height: 1.2;
+        background: linear-gradient(90deg, #efdbab, #f7f5d6 15.7%, #d2ac6b 78.49%);
         background-clip: text;
         -webkit-text-fill-color: transparent;
-        color: transparent;
     }
-    &::after{
-        content: '';
-        position: absolute;
-        top: -35%;
-        left: -35%;
-        width: 26%;
-        height: 170%;
-        pointer-events: none;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 241, 191, 0.5), rgba(255, 255, 255, 0));
-        transform: rotate(18deg);
-        filter: blur(2px);
-        animation: otcShine 4s linear infinite;
+
+    span {
+        max-width: 270px;
+        font-size: 24px;
+        text-align: right;
+
+        &::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            margin: 6px 0 0 auto;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #efdbab, #f7f5d6 15.7%, #d2ac6b 78.49%);
+        }
     }
 }
 
-@keyframes otcShine {
-    0% {
-        left: -35%;
-        opacity: 0;
-    }
-    10% {
-        opacity: 0.9;
-    }
-    34% {
-        left: 115%;
-        opacity: 0.8;
-    }
-    35%, 100% {
-        left: 115%;
-        opacity: 0;
-    }
+.quant-button {
+    width: 100%;
+    height: 80px;
+    margin-top: 30px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 32px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cards-heading {
+    position: relative;
+    z-index: 1;
+    margin: 80px 30px 40px;
+    text-align: center;
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.noticecontent {
+    width: 100%;
+    max-height: 60vh;
+    overflow-y: auto;
+    scrollbar-width: none;
 }
 </style>
