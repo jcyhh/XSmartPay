@@ -8,6 +8,7 @@ interface NftBindingConfig {
 export const apiNftCards = async () => await apiGet('/api/node/cards')
 export const apiBuyNft = async (params: { node_id: number }) => await apiPost('/api/node/buy', params)
 export const apiNftOrders = async (params: { page_no: number; page_size: number; is_bind?: number }) => await apiGet('/api/node', params)
+export const apiTransferNft = (params: { node_order_id: number; email: string; pay_password: string }) => apiPost('/api/node/transfer', params)
 export const apiNftShops = async (params: { page_no: number; page_size: number }) => await apiGet('/api/shop', params)
 export const apiNftBindingConfig = async () => await apiGet('/api/shop/config') as unknown as NftBindingConfig
 export const apiNftBindings = async (params: { page_no: number; page_size: number }) => await apiGet('/api/shop/bindings', params)

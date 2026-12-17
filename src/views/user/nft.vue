@@ -52,22 +52,23 @@
     <van-pull-refresh class="fullPage rel" v-bind="props">
         <van-list class="fullPage" v-bind="listProps">
             <div class="pl30 pr30 rel">
-                <div class="cell card mb20" v-for="(item, index) in list" :key="index">
-                    <div class="flex ac">
-                        <img :src="item.image" class="img100 avatar">
-                        <div class="flex1">
-                            <div class="flex jb ac">
-                                <div class="size28 bold6 main">{{ item.name }}</div>
-                                <div class="size24 bold6 main">
-                                    <span v-init="item.amount"></span>
-                                    <span class="ml5">NFTC</span>
-                                </div>
+                <div class="cell card mb20 flex ac" v-for="item in list" :key="item.id">
+                    <NftThumbnail :src="item.image" class="img100 mr20" />
+                    <div class="flex1">
+                        <div class="flex jb ac main bold6">
+                            <div class="size28 br mr10">{{ item.name }}</div>
+                            <div class="size24 flex0">
+                                <span v-init="item.amount"></span>
+                                <span class="ml5">{{ assetNFTC }}</span>
                             </div>
-                            <div class="mt10 flex jb ac size24 opc5">
-                                <div>{{ item.created_at }}</div>
-                                <div>{{ $t('价值') }}</div>
-                            </div>
-                            
+                        </div>
+                        <div class="mt10 flex jb ac size24">
+                            <div class="opc5">{{ item.created_at }}</div>
+                            <button v-if="params.is_bind === 0 && Number(item.is_bind ?? 0) === 0"
+                                type="button" class="mainButton main transferAction size24 bold6" @click="transferPopup?.open(item)">
+                                {{ $t('转赠') }}
+                            </button>
+                            <div v-else class="opc5">{{ $t('价值') }}</div>
                         </div>
                     </div>
                 </div>
@@ -76,6 +77,7 @@
         </van-list>
     </van-pull-refresh>
 
+    <NftTransfer ref="transferPopup" @success="loadList" />
     <CusAsk v-model:show="showExchangeAsk" @submit="exchange">
         {{ $t('确认兑换 {name} 吗？', { name: currentMarketCard?.name || '' }) }}
     </CusAsk>
@@ -88,6 +90,8 @@ import { useLoadList } from '@/hooks/useLoadList';
 import { usePullRefresh } from '@/hooks/usePullRefresh';
 import CusEmpty from '@/components/CusEmpty/index.vue'
 import CusAsk from '@/components/CusAsk/index.vue'
+import NftTransfer from './nft/NftTransfer.vue'
+import NftThumbnail from './nft/NftThumbnail.vue'
 import { t } from '@/locale';
 import { computed, onMounted, ref, watch } from 'vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
@@ -99,6 +103,7 @@ import { assetNFTC } from '@/config';
 import { message } from '@/utils/message';
 
 const current = ref(0)
+const transferPopup = ref<InstanceType<typeof NftTransfer>>()
 const tabs = computed(() => ([
     { name: t('待绑定'), value: 0 },
     { name: t('已绑定'), value: 1 }
@@ -197,27 +202,21 @@ onMounted(() => {
         border-radius: 20px;
     }
 
-    .avatar {
-        border-radius: 16px;
-        margin-right: 20px;
-    }
+    .transferAction {
+        position: relative;
+        min-width: 120px;
+        height: 52px;
+        padding: 0 24px;
 
-    .line {
-        width: 100%;
-        height: 1px;
-        background-color: #FFFFFF33;
-    }
+        &::after {
+            content: '';
+            position: absolute;
+            inset: -14px -10px;
+        }
 
-    .desc {
-        width: 300px;
-    }
-
-    .btn {
-        height: 60px;
-        padding: 0 20px;
-        border-radius: 30px;
-        font-size: 28px;
-        font-weight: 600;
+        &:active {
+            opacity: .8;
+        }
     }
 }
 
