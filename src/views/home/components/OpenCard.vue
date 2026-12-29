@@ -24,7 +24,7 @@
                     </div>
                 </div>
                 <div class="size28 bold5 mt30">{{ $t('持卡人') }}</div>
-                <div class="inp flex jb ac mt20 size28" @click="pickerShow=true">
+                <div class="inp flex jb ac mt20 size28" @click="!submitting && (pickerShow=true)">
                     <div v-if="currentPicker">{{ currentPicker.first_name }} {{ currentPicker.last_name }}({{ currentPicker.country_code }})</div>
                     <div class="gray" v-else>{{ $t('请选择持卡人') }}</div>
                     <div class="gray">
@@ -51,7 +51,7 @@
                 <div class="size28 bold6 mt30 mb30">{{ $t('支付方式') }}</div>
                 <CusPaytype v-model:paytype="paytype" :is-mixin="true" :show-axe="true"></CusPaytype>
 
-                <div class="mainBtn mt50 flex jc ac size28 main bold6 btn" @click="submit">{{ $t('确认开卡') }}</div>
+                <div class="mainBtn mt50 flex jc ac size28 main bold6 btn" @click="submit">{{ $t(submitting ? '处理中...' : '确认开卡') }}</div>
 
                 <div class="safeArea"></div>
                 
@@ -64,7 +64,7 @@
             <span class="bold5">{{ item.first_name }} {{ item.last_name }}({{ item.country_code }})</span>
         </template>
         <template #empty-action>
-            <div class="mainBtn flex jc ac bold5 size30" @click="routerPush('/cardholder/add')">{{ $t('添加持卡人') }}</div>
+            <div class="mainBtn flex jc ac bold5 size30" @click="handleEmpty">{{ $t(emptyAction) }}</div>
         </template>
     </CusPicker>
 </template>
@@ -72,6 +72,7 @@
 <script setup lang="ts">
 import { assetAXE, assetUSD, assetUSDT } from '@/config';
 import { computed, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import CusPicker from '@/components/CusPicker/index.vue';
 import { useCardholder } from '@/hooks/useCardholder';
 import { useUserStore } from '@/store';
@@ -80,15 +81,15 @@ import { message } from '@/utils/message';
 import { t } from '@/locale';
 import { apiOpenVirtualCard } from '@/api/card';
 import { apiConfig } from '@/api/home';
-import { routerPush } from '@/router';
 import { computedAdd, computedDiv } from '@/utils';
 import CusPaytype from '@/components/CusPaytype/pay.vue'
 import axeLogo from '@/assets/common/axe.webp'
 import usdtLogo from '@/assets/common/usdt.png'
 
 const emits = defineEmits(['success'])
+const route = useRoute()
 
-const { pickerShow, pickerList, currentPicker, pickerCurrent, loadPickerList } = useCardholder()
+const { pickerShow, pickerList, currentPicker, pickerCurrent, loadPickerList, emptyAction, handleEmpty, submitWithHolder, submitting } = useCardholder()
 
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
@@ -119,24 +120,24 @@ const open = (data:any) => {
     loadConfig()
     cardInfo.value = data
     show.value = true
-    loadPickerList()
+    loadPickerList(Number(route.query.holder))
 }
 
 const close = () => show.value = false
 
 const loadConfig = async () => config.value = await apiConfig()
 
-const submit = async () => {
-    if(!currentPicker.value)return message(t('请选择持卡人'))
-    await apiOpenVirtualCard({
-        product_id: cardInfo.value.id,
-        cardholder_id: currentPicker.value.cardholder_id,
-        ccy: paytype.value
+const submit = () => {
+    const product_id = cardInfo.value.id
+    const ccy = paytype.value
+    return submitWithHolder(async cardholder_id => {
+        if (!show.value || cardInfo.value.id !== product_id || paytype.value !== ccy) return
+        await apiOpenVirtualCard({ product_id, cardholder_id, ccy })
+        message(t('开卡成功'), 'success')
+        userStore.loadUserInfo()
+        show.value = false
+        emits('success')
     })
-    message(t('开卡成功'), 'success')
-    userStore.loadUserInfo()
-    show.value = false
-    emits('success')
 }
 
 defineExpose({

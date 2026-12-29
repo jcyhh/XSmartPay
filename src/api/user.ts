@@ -1,3 +1,4 @@
+import { collectHolders, type Cardholder, type KycResult } from "@/utils/cardholder"
 import { apiGet, apiPost } from "@/utils/request";
 
 export interface GoogleBindResponse {
@@ -23,13 +24,19 @@ export const apiGoogleConfirmBind = async (params:GoogleConfirmBindParams) => aw
 
 export const apiVersion = async (params:any) => await apiGet('/api/version', params)
 
-export const apiCardholder = async (params:any) => await apiGet('/api/cardholder', params)
+export const apiCardholder = () => collectHolders(async (page_no, page_size) => {
+    const result = await apiGet('/api/cardholder', { page_no, page_size }) as unknown as { cardholders: Cardholder[] }
+    return result.cardholders ?? []
+})
 
-export const apiCardholderAdd = async (params:any) => await apiPost('/api/cardholder', params)
+export const apiCardholderAdd = (params: FormData) =>
+    apiPost('/api/cardholder', params) as unknown as Promise<KycResult>
 
-export const apiCardholderInfo = async (params:any) => await apiGet(`/api/cardholder/${params}`)
+export const apiCardholderInfo = (id: number) =>
+    apiGet(`/api/cardholder/${id}`) as unknown as Promise<Cardholder | null>
 
-export const apiCardholderUpdate = async (params:any) => await apiPost('/api/cardholder/update', params)
+export const apiCardholderUpdate = (params: FormData) =>
+    apiPost('/api/cardholder/update', params) as unknown as Promise<Cardholder>
 
 export const apiRecharge = async () => await apiGet('/api/users/my/recharge_address')
 

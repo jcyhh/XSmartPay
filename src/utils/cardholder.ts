@@ -1,0 +1,156 @@
+export type KycStatus = 'SUCCESS' | 'PENDING' | 'INCOMPLETE' | 'FAILED' | 'DISABLED'
+
+export interface KycResult {
+    cardholder_id: string
+    status: KycStatus
+    kyc_reason: string
+    idv_verification_url: string
+    idv_url_expires_at: string
+}
+
+export interface KycFields {
+    first_name: string
+    last_name: string
+    email: string
+    date_of_birth: string
+    gender: 'MALE' | 'FEMALE' | ''
+    nationality: string
+    identity_type: 'ID_CARD' | 'PASSPORT' | ''
+    identity_number: string
+}
+
+export interface Cardholder extends KycResult, KycFields {
+    id: number
+    country_code: string
+    country?: string
+    phone?: string
+    state?: string
+    city?: string
+    address?: string
+    zipcode?: string
+}
+
+const statusViews = {
+    SUCCESS: { label: '已通过', color: 'main', editable: true },
+    PENDING: { label: '审核中', color: 'gray', editable: false },
+    INCOMPLETE: { label: '待补充资料', color: 'red', editable: true },
+    FAILED: { label: '审核未通过', color: 'red', editable: true },
+    DISABLED: { label: '已禁用，请联系客服', color: 'red', editable: false },
+    UPDATE_REQUIRED: { label: '待更新资料', color: 'red', editable: true }
+} as const
+
+const identityFields = ['date_of_birth', 'gender', 'nationality', 'identity_type', 'identity_number'] as const
+
+// The API returns a masked number for an existing document.
+function hasIdentity(item: Cardholder) {
+    return identityFields.every(key => item[key]?.trim())
+}
+
+export function requiresEnrollment(item: Cardholder) {
+    return item.status === 'SUCCESS' && !hasIdentity(item)
+}
+
+export function statusView(item: Cardholder) {
+    return requiresEnrollment(item) ? statusViews.UPDATE_REQUIRED : statusViews[item.status]
+}
+
+export const needsRefresh = (item: KycResult) =>
+    item.status === 'PENDING' || item.status === 'INCOMPLETE'
+
+export const canOpenCard = (item: Cardholder) => item.status === 'SUCCESS' && hasIdentity(item)
+
+export function verificationLink(item: KycResult, now = Date.now()) {
+    if (item.status !== 'INCOMPLETE' || !item.idv_verification_url) return ''
+    if (item.idv_url_expires_at && !(Date.parse(item.idv_url_expires_at) > now)) return ''
+    try {
+        const url = new URL(item.idv_verification_url)
+        return url.protocol === 'https:' ? url.href : ''
+    } catch {
+        return ''
+    }
+}
+
+export async function collectHolders(fetchPage: (page: number, size: number) => Promise<Cardholder[]>) {
+    const items = new Map<string, Cardholder>()
+    const size = 20
+    for (let page = 1; ; page++) {
+        const batch = await fetchPage(page, size)
+        const before = items.size
+        for (const item of batch) items.set(item.cardholder_id, item)
+        if (batch.length < size || items.size === before) break
+    }
+    return [...items.values()]
+}
+
+export function initialFields(holder?: Cardholder): KycFields {
+    return {
+        first_name: holder?.first_name || '',
+        last_name: holder?.last_name || '',
+        email: holder?.email || '',
+        date_of_birth: holder?.date_of_birth || '',
+        gender: holder?.gender || '',
+        nationality: holder?.nationality || '',
+        identity_type: holder?.identity_type || '',
+        identity_number: ''
+    }
+}
+
+export function hasKycChanges(fields: KycFields, holder?: Cardholder, file?: File) {
+    if (file) return true
+    const original = initialFields(holder)
+    return (Object.keys(original) as (keyof KycFields)[]).some(key =>
+        fields[key].trim() !== original[key].trim()
+    )
+}
+
+export function birthdayRange(today = new Date()) {
+    const month = today.getMonth()
+    const yearsAgo = (age: number) => {
+        const year = today.getFullYear() - age
+        const lastDay = new Date(year, month + 1, 0).getDate()
+        return new Date(year, month, Math.min(today.getDate(), lastDay))
+    }
+    const minDate = yearsAgo(80)
+    minDate.setDate(minDate.getDate() + 1)
+    return { minDate, maxDate: yearsAgo(18) }
+}
+
+export function validBirthday(value: string, today = new Date()) {
+    const date = new Date(value + 'T00:00:00Z')
+    if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) return false
+    const beforeBirthday = today.getMonth() < date.getUTCMonth()
+        || (today.getMonth() === date.getUTCMonth() && today.getDate() < date.getUTCDate())
+    const age = today.getFullYear() - date.getUTCFullYear() - Number(beforeBirthday)
+    return age >= 18 && age < 80
+}
+
+export const validFile = (file: File) => file.size > 0 && file.size <= 2 * 1024 * 1024
+    && /\.(jpe?g|png|pdf)$/i.test(file.name)
+    && (!file.type || ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type))
+
+export function buildKycRequest(fields: KycFields, file?: File, holder?: Cardholder) {
+    const data = new FormData()
+    if (holder) data.set('cardholder_id', holder.cardholder_id)
+    if (!holder) {
+        if (Object.values(fields).some(value => !value.trim())) throw new Error('待补充资料')
+        if (!file) throw new Error('证件文件格式或大小不符合要求')
+    } else if (requiresEnrollment(holder)) {
+        const missing = identityFields.some(key => !fields[key].trim() && !holder[key]?.trim())
+        if (missing) throw new Error('待补充资料')
+    }
+    for (const key of Object.keys(fields) as (keyof KycFields)[]) {
+        const value = fields[key].trim()
+        if (!value || value === holder?.[key]?.trim()) continue
+        if (key === 'identity_number' && value.includes('*')) throw new Error('请填写完整的证件号码')
+        if ((key === 'first_name' || key === 'last_name') && !/^[ -~]{1,40}$/.test(value)) {
+            throw new Error('姓名仅限ASCII字符')
+        }
+        if (key === 'date_of_birth' && !validBirthday(value)) throw new Error('年龄须满18岁且未满80岁')
+        data.set(key, value)
+    }
+    if (file) {
+        if (!validFile(file)) throw new Error('证件文件格式或大小不符合要求')
+        data.set('front_file', file)
+    }
+    return data
+}

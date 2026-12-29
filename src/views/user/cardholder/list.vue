@@ -1,23 +1,27 @@
 <template>
     <CusNav :title="$t('持卡人管理')"></CusNav>
     <div class="pl30 pr30 pt30 rel">
-        
-        <div class="cell card mb20" v-for="(item,index) in list" :key="index">
+        <div v-if="failed" class="main size28 mb20" @click="refresh">{{ $t('加载失败，点击重试') }}</div>
+        <div v-else-if="!list" class="gray size28 tc mt30">{{ $t('加载中...') }}</div>
+        <CusEmpty v-else-if="list.length === 0" />
+        <div v-for="item in list" :key="item.cardholder_id" class="cell card mb20"
+            @click="routerPush(`/cardholder/${item.id}`)">
             <div class="flex ac">
                 <img src="@/assets/user/1.png" class="img100 avatar">
-                <div class="flex1">
-                    <div class="flex jb ac">
-                        <div class="size28 bold6 main">{{ item.first_name }} {{ item.last_name }}</div>
-                        <div class="size24 bold6" v-init:phone="item.phone"></div>
-                    </div>
-                    <div class="flex jb ac mt10">
-                        <div class="size24 opc5">{{ item.country }}({{ item.country_code }})</div>
-                        <div class="mainButton btn flex ac main" @click="routerPush(`/cardholder/${item.id}`)">{{ $t('查看详情') }}</div>
-                    </div>
+                <div class="flex1" style="min-width:0;overflow-wrap:anywhere">
+                    <div class="size28 bold6 main">{{ item.first_name }} {{ item.last_name }}</div>
+                    <div class="size24 opc5 mt20">{{ item.nationality || item.country_code }} {{ item.identity_number }}</div>
+                    <div v-if="item.kyc_reason?.trim() && ['INCOMPLETE', 'FAILED'].includes(item.status)" class="size24 mt10">{{ item.kyc_reason }}</div>
+                </div>
+                <div class="actions flex col">
+                    <span class="size24" :class="statusView(item).color">{{ $t(statusView(item).label) }}</span>
+                    <button type="button" class="detail-link flex ac gray mt20">
+                        <span>{{ $t(requiresEnrollment(item) ? '补充证件' : '查看详情') }}</span>
+                        <van-icon name="arrow" aria-hidden="true" />
+                    </button>
                 </div>
             </div>
         </div>
-
     </div>
 
     <div class="safeArea"></div>
@@ -26,30 +30,21 @@
         <div class="mainBtn size28 bold6 flex jc ac" @click="routerPush('/cardholder/add')">{{ $t('添加持卡人') }}</div>
         <div class="safeArea"></div>
     </div>
-
-    <Create v-model:show="show"></Create>
 </template>
 
 <script setup lang="ts">
 import CusNav from '@/components/CusNav/index.vue'
-import Create from '../components/Create.vue';
-import { onMounted, ref } from 'vue';
-import { routerPush } from '@/router';
-import { apiCardholder } from '@/api/user';
+import CusEmpty from '@/components/CusEmpty/index.vue'
+import { ref } from 'vue'
+import { routerPush } from '@/router'
+import { apiCardholder } from '@/api/user'
+import { needsRefresh, statusView, requiresEnrollment, type Cardholder } from '@/utils/cardholder'
+import { useKycRefresh } from '@/hooks/useKycRefresh'
 
-const show = ref(false)
-
-const list = ref<any[]>([])
-const loadList = async () => {
-    const res:any = await apiCardholder({
-        page_no: 1,
-        page_size: 20
-    })
-    list.value = res.cardholders
-}
-
-onMounted(()=>{
-    loadList()
+const list = ref<Cardholder[]>()
+const { failed, refresh } = useKycRefresh(async () => {
+    list.value = await apiCardholder()
+    return list.value.some(needsRefresh)
 })
 </script>
 
@@ -64,20 +59,22 @@ onMounted(()=>{
         border-radius: 16px;
         margin-right: 20px;
     }
-    .line{
-        width: 100%;
-        height: 1px;
-        background-color: #FFFFFF33;
+    .actions{
+        max-width: 42%;
+        margin-left: 12px;
+        align-items: flex-end;
+        text-align: right;
+        overflow-wrap: anywhere;
     }
-    .desc{
-        width: 300px;
-    }
-    .btn{
-        height: 48px;
-        padding: 0 20px;
-        border-radius: 24px;
-        font-size: 28px;
-        font-weight: 600;
+    .detail-link{
+        max-width: 100%;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        text-align: right;
+        font-size: 22px;
+        cursor: pointer;
     }
 }
 .bottom{
