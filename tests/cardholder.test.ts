@@ -12,7 +12,7 @@ const holder: Cardholder = {
     gender: 'FEMALE', nationality: 'CN', country_code: 'CN',
     date_of_birth: '1990-01-01', identity_type: 'PASSPORT', identity_number: '****1234'
 }
-const pdf = new File(['document'], 'sample.PDF', { type: 'application/pdf' })
+const imageUrl = '/uploads/sample.jpg'
 
 test('reverting all fields and removing an attachment restores the original KYC form', () => {
     const original = initialFields(holder)
@@ -26,35 +26,34 @@ test('reverting all fields and removing an attachment restores the original KYC 
     fields.first_name = ' ' + original.first_name + ' '
     assert.ok(hasKycChanges(fields, holder))
     fields.gender = original.gender
-    assert.ok(hasKycChanges(fields, holder, pdf))
+    assert.ok(hasKycChanges(fields, holder, imageUrl))
     assert.equal(hasKycChanges(fields, holder), false)
     assert.equal(hasKycChanges(initialFields(), undefined), false)
 })
 
-test('creation submits the original document and only KYC fields', () => {
+test('creation submits the document URL and only KYC fields', () => {
     const fields = { ...initialFields(holder), identity_number: 'ABC1234' }
-    const data = buildKycRequest(fields, pdf)
-    assert.equal(data.get('front_file'), pdf)
-    assert.deepEqual([...data.keys()].sort(), [...Object.keys(fields), 'front_file'].sort())
+    const data = buildKycRequest(fields, imageUrl)
+    assert.deepEqual(JSON.parse(JSON.stringify(data)), { ...fields, front_file: imageUrl })
     assert.throws(() => buildKycRequest(fields))
-    assert.throws(() => buildKycRequest({ ...fields, first_name: '张' }, pdf))
-    assert.throws(() => buildKycRequest({ ...fields, last_name: ' '.repeat(5) }, pdf))
-    assert.throws(() => buildKycRequest({ ...fields, last_name: 'x'.repeat(41) }, pdf))
+    assert.throws(() => buildKycRequest({ ...fields, first_name: '张' }, imageUrl))
+    assert.throws(() => buildKycRequest({ ...fields, last_name: ' '.repeat(5) }, imageUrl))
+    assert.throws(() => buildKycRequest({ ...fields, last_name: 'x'.repeat(41) }, imageUrl))
 })
 
 test('edits use provider ID, never echo the mask, and allow replacing documents', () => {
     const fields = initialFields(holder)
     assert.equal(fields.identity_number, '')
     fields.last_name = 'New'
-    assert.deepEqual(Object.fromEntries(buildKycRequest(fields, undefined, holder)), {
+    assert.deepEqual(buildKycRequest(fields, undefined, holder), {
         cardholder_id: holder.cardholder_id, last_name: 'New'
     })
     fields.identity_number = '****4321'
     assert.throws(() => buildKycRequest(fields, undefined, holder))
     fields.identity_number = 'NEW4321'
-    const data = buildKycRequest(fields, pdf, holder)
-    assert.equal(data.get('identity_number'), 'NEW4321')
-    assert.equal(data.get('front_file'), pdf)
+    const data = buildKycRequest(fields, imageUrl, holder)
+    assert.equal(data.identity_number, 'NEW4321')
+    assert.equal(data.front_file, imageUrl)
 })
 
 test('birthday picker excludes the 80th birthday and handles leap days', () => {
@@ -77,6 +76,8 @@ test('age limits use calendar birthdays', () => {
 
 test('files require a supported format and are limited to 2 MiB', () => {
     const limit = 2 * 1024 * 1024
+    assert.ok(!validFile(new File(['document'], 'sample.PDF', { type: 'application/pdf' })))
+    assert.ok(validFile(new File(['image'], 'sample.PNG', { type: 'image/png' })))
     assert.ok(validFile(new File([new Uint8Array(limit)], 'photo.jpeg')))
     assert.ok(!validFile(new File([new Uint8Array(limit + 1)], 'photo.jpg')))
     assert.ok(!validFile(new File(['x'], 'photo.svg')))
@@ -104,7 +105,7 @@ test('each missing identity field blocks a SUCCESS holder until updated', () => 
             const value = key === 'identity_number' ? 'NEW123' : holder[key]
             const fields = { ...initialFields(legacy), [key]: value }
             const data = buildKycRequest(fields, undefined, legacy)
-            assert.deepEqual(Object.fromEntries(data), { cardholder_id: holder.cardholder_id, [key]: value })
+            assert.deepEqual(data, { cardholder_id: holder.cardholder_id, [key]: value })
             assert.ok(canOpenCard({ ...legacy, [key]: value }))
         }
     }
@@ -115,10 +116,11 @@ test('legacy holders supplement documents under their existing UUID', () => {
         ...holder, gender: '', nationality: '', date_of_birth: '', identity_type: '', identity_number: ''
     }
     const fields = { ...initialFields(holder), identity_number: 'NEW123' }
-    assert.throws(() => buildKycRequest({ ...fields, identity_number: '****1234' }, pdf, legacy))
-    const data = buildKycRequest(fields, pdf, legacy)
-    assert.deepEqual(Object.fromEntries(data), {
-        cardholder_id: legacy.cardholder_id, front_file: pdf, gender: holder.gender,
+    assert.throws(() => buildKycRequest({ ...fields, identity_number: '****1234' }, imageUrl, legacy))
+    assert.throws(() => buildKycRequest(fields, undefined, legacy), /证件文件/)
+    const data = buildKycRequest(fields, imageUrl, legacy)
+    assert.deepEqual(data, {
+        cardholder_id: legacy.cardholder_id, front_file: imageUrl, gender: holder.gender,
         date_of_birth: holder.date_of_birth, nationality: holder.nationality,
         identity_type: holder.identity_type, identity_number: 'NEW123'
     })
@@ -156,7 +158,7 @@ test('incomplete profiles preserve available values and leave missing fields bla
     })
     const existing: Cardholder = { ...holder, status: 'INCOMPLETE' }
     const fields = { ...initialFields(existing), email: 'new@example.org' }
-    assert.deepEqual(Object.fromEntries(buildKycRequest(fields, undefined, existing)), {
+    assert.deepEqual(buildKycRequest(fields, undefined, existing), {
         cardholder_id: holder.cardholder_id, email: fields.email
     })
 })
@@ -191,4 +193,27 @@ test('only INCOMPLETE can continue IDV and the link is checked again at expiry',
     const expiry = Date.parse('2027-01-01T00:00:00Z')
     assert.equal(verificationLink(dated, expiry - 1), review.idv_verification_url)
     assert.equal(verificationLink(dated, expiry), '')
+})
+
+test('KYC preserves the signed URL in front_file on create and update', () => {
+    const url = 'https://example.org/document?signature=a%2Fb&expires=123'
+    const fields = initialFields(holder)
+    assert.ok(hasKycChanges(fields, holder, url))
+    for (const data of [
+        buildKycRequest({ ...fields, identity_number: 'ABC1234' }, url),
+        buildKycRequest(fields, url, holder)
+    ]) {
+        assert.equal(data.front_file, url)
+        assert.equal('front_file_url' in data, false)
+    }
+    assert.equal('front_file' in buildKycRequest(fields, undefined, holder), false)
+})
+
+test('KYC accepts site upload paths and rejects invalid document addresses', () => {
+    const fields = initialFields(holder)
+    const path = '/uploads/abc.jpg'
+    assert.equal(buildKycRequest(fields, path, holder).front_file, path)
+    for (const value of ['/' + 'a'.repeat(255), ' ', 'javascript:alert(1)', 'data:image/jpeg;base64,AA', '//external.test/a']) {
+        assert.throws(() => buildKycRequest(fields, value, holder))
+    }
 })

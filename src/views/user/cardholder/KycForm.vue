@@ -36,28 +36,27 @@
             </label>
             <div v-if="!readOnly" class="mb30">
                 {{ $t('证件正面') }}
-                <span v-if="holder && !file" class="gray ml10">{{ $t('不修改请留空') }}</span>
-                <div v-if="file" class="document-preview mt20">
+                <span v-if="!requiresDocument(holder) && !fileUrl" class="gray ml10">{{ $t('不修改请留空') }}</span>
+                <div v-if="fileUrl" class="document-preview mt20">
                     <button v-if="imageUrl" type="button" class="thumbnail" :aria-label="$t('点击图片查看大图')"
                         @click="previewImgs([imageUrl])">
-                        <img :src="imageUrl" :alt="$t('证件正面')" @error="releaseImage">
+                        <img :src="imageUrl" :alt="$t('证件正面')" @error="imageUrl = ''">
                     </button>
                     <div v-else class="file-summary flex ac jc col">
                         <van-icon name="description" size="26" />
-                        <span class="size24 mt10">{{ file.name }}</span>
+                        <span class="size24 mt10">{{ fileName }}</span>
                     </div>
-                    <button type="button" class="remove-file" :aria-label="$t('取消') + ' ' + file.name" @click="removeFile">
+                    <button type="button" class="remove-file" :aria-label="$t('取消') + ' ' + fileName" @click="removeFile">
                         <img src="@/assets/otc/7.png" alt="">
                     </button>
                 </div>
-                <label v-else class="upload flex ac jc col">
+                <button v-else type="button" class="upload flex ac jc col"
+                    :aria-label="$t('证件正面')" :disabled="uploading" @click="chooseFile">
                     <van-icon name="photograph" size="26" />
-                    <span class="size24 mt10">JPG / JPEG / PNG / PDF · ≤ 2 MB</span>
-                    <input type="file" :aria-label="$t('证件正面')" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
-                        :required="!holder" @change="chooseFile">
-                </label>
+                    <span class="size24 mt10">JPG / JPEG / PNG · ≤ 2 MB</span>
+                </button>
             </div>
-            <button v-if="!readOnly && canSubmit" type="submit" class="mainBtn bold6">{{ $t(saving ? '处理中...' : fullSubmission ? '提交' : '保存') }}</button>
+            <button v-if="!readOnly && canSubmit" type="submit" :disabled="uploading" class="mainBtn bold6">{{ $t(saving ? '处理中...' : fullSubmission ? '提交' : '保存') }}</button>
             <button v-if="holder && !readOnly && dirty" type="button" class="mainButton main mt20" @click="emit('cancel')">{{ $t('取消') }}</button>
         </fieldset>
     </form>
@@ -81,10 +80,11 @@
 import { computed, ref, watch, onUnmounted } from 'vue'
 import CusPicker from '@/components/CusPicker/index.vue'
 import { apiCardholder, apiCardholderAdd, apiCardholderUpdate } from '@/api/user'
-import { birthdayRange, validBirthday, hasKycChanges, initialFields, buildKycRequest, requiresEnrollment, validFile, type Cardholder } from '@/utils/cardholder'
+import { birthdayRange, validBirthday, hasKycChanges, initialFields, buildKycRequest, requiresDocument, requiresEnrollment, validDocumentUrl, validFile, type KycRequest, type Cardholder } from '@/utils/cardholder'
 import { getHeaderLang, t } from '@/locale'
 import { previewImgs } from '@/utils'
 import { message } from '@/utils/message'
+import { apiUpload } from '@/utils/request'
 import { routerReplace } from '@/router'
 
 const props = defineProps<{ holder?: Cardholder, readOnly?: boolean }>()
@@ -110,27 +110,26 @@ const legacyDetails = computed(() => {
     ].filter(row => row.value)
 })
 
-const file = ref<File>()
+const uploading = ref(false)
+const uploadController = new AbortController()
+const fileUrl = ref<string>()
+const fileName = ref('')
 const imageUrl = ref('')
 
-function releaseImage() {
-    if (imageUrl.value) URL.revokeObjectURL(imageUrl.value)
+function removeFile() {
+    fileUrl.value = undefined
+    fileName.value = ''
     imageUrl.value = ''
 }
 
-function removeFile() {
-    releaseImage()
-    file.value = undefined
-}
-
 const saving = ref(false)
-const dirty = computed(() => hasKycChanges(fields.value, props.holder, file.value))
+const dirty = computed(() => hasKycChanges(fields.value, props.holder, fileUrl.value))
 const canSubmit = computed(() => fullSubmission.value || props.holder?.status !== 'SUCCESS' || dirty.value)
-watch(() => dirty.value || saving.value, value => emit('changed', value))
+watch(() => dirty.value || saving.value || uploading.value, value => emit('changed', value))
 let active = true
 onUnmounted(() => {
     active = false
-    releaseImage()
+    uploadController.abort()
 })
 
 const codes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'
@@ -197,28 +196,47 @@ function confirmBirthday({ selectedValues }: { selectedValues: string[] }) {
     fields.value.date_of_birth = value
 }
 
-function chooseFile(event: Event) {
-    const input = event.target as HTMLInputElement
-    const selected = input.files?.[0]
-    if (!selected) return
-    if (!validFile(selected)) {
-        input.value = ''
-        return message(t('证件文件格式或大小不符合要求'))
+async function chooseFile() {
+    if (uploading.value || saving.value || props.readOnly) return
+    uploading.value = true
+    try {
+        let name = ''
+        const { url, path } = await apiUpload({
+            uploadType: 'kyc',
+            accept: '.jpg,.jpeg,.png',
+            signal: uploadController.signal,
+            beforeUpload(file) {
+                if (!validFile(file)) {
+                    message(t('证件文件格式或大小不符合要求'))
+                    return false
+                }
+                name = file.name
+                return true
+            }
+        })
+        if (!active) return
+        const address = path || url
+        if (!validDocumentUrl(address)) return message(t('操作失败'), 'fail')
+        fileUrl.value = address
+        fileName.value = name || t('证件正面')
+        imageUrl.value = url
+    } catch (error) {
+        if (active && !(error instanceof DOMException && error.name === 'AbortError')) message(t('操作失败'), 'fail')
+    } finally {
+        uploading.value = false
     }
-    file.value = selected
-    if (/\.(jpe?g|png)$/i.test(selected.name)) imageUrl.value = URL.createObjectURL(selected)
 }
 
 async function submit() {
     if (fullSubmission.value && !fields.value.date_of_birth) return message(t('请选择出生日期'))
-    if (saving.value || props.readOnly || !canSubmit.value) return
+    if (uploading.value || saving.value || props.readOnly || !canSubmit.value) return
     if (fullSubmission.value) {
         const missing = pickers.value.find(picker => !fields.value[picker.key])
         if (missing) return openPicker(missing.key)
     }
-    let data: FormData
+    let data: KycRequest
     try {
-        data = buildKycRequest(fields.value, file.value, props.holder)
+        data = buildKycRequest(fields.value, fileUrl.value, props.holder)
     } catch (error) {
         if (error instanceof Error) message(t(error.message))
         return
@@ -312,7 +330,6 @@ input::placeholder, .picker-hint {
     height: 164px;
     color: #efcd80;
     overflow-wrap: anywhere;
-    input { position: absolute; inset: 0; opacity: 0; height: 100%; margin: 0; }
     span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 .document-preview {

@@ -50,6 +50,11 @@ export function requiresEnrollment(item: Cardholder) {
     return item.status === 'SUCCESS' && !hasIdentity(item)
 }
 
+// Legacy holders with no identity data must provide the document on first enrollment.
+export function requiresDocument(holder?: Cardholder) {
+    return !holder || (requiresEnrollment(holder) && identityFields.every(key => !holder[key]?.trim()))
+}
+
 export function statusView(item: Cardholder) {
     return requiresEnrollment(item) ? statusViews.UPDATE_REQUIRED : statusViews[item.status]
 }
@@ -95,8 +100,8 @@ export function initialFields(holder?: Cardholder): KycFields {
     }
 }
 
-export function hasKycChanges(fields: KycFields, holder?: Cardholder, file?: File) {
-    if (file) return true
+export function hasKycChanges(fields: KycFields, holder?: Cardholder, fileUrl?: string) {
+    if (fileUrl) return true
     const original = initialFields(holder)
     return (Object.keys(original) as (keyof KycFields)[]).some(key =>
         fields[key].trim() !== original[key].trim()
@@ -125,19 +130,32 @@ export function validBirthday(value: string, today = new Date()) {
 }
 
 export const validFile = (file: File) => file.size > 0 && file.size <= 2 * 1024 * 1024
-    && /\.(jpe?g|png|pdf)$/i.test(file.name)
-    && (!file.type || ['image/jpeg', 'image/png', 'application/pdf'].includes(file.type))
+    && /\.(jpe?g|png)$/i.test(file.name)
+    && (!file.type || ['image/jpeg', 'image/png'].includes(file.type))
 
-export function buildKycRequest(fields: KycFields, file?: File, holder?: Cardholder) {
-    const data = new FormData()
-    if (holder) data.set('cardholder_id', holder.cardholder_id)
+export function validDocumentUrl(value: string) {
+    if (typeof value !== 'string' || value.length > 255 || /[\s\\]/.test(value)) return false
+    if (/^\/(?![\/\\])/.test(value)) return value.length > 1
+    try {
+        const url = new URL(value)
+        return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
+    } catch {
+        return false
+    }
+}
+
+export type KycRequest = Partial<Record<keyof KycFields | 'cardholder_id' | 'front_file', string>>
+
+export function buildKycRequest(fields: KycFields, fileUrl?: string, holder?: Cardholder) {
+    const data: KycRequest = {}
+    if (holder) data.cardholder_id = holder.cardholder_id
     if (!holder) {
         if (Object.values(fields).some(value => !value.trim())) throw new Error('待补充资料')
-        if (!file) throw new Error('证件文件格式或大小不符合要求')
     } else if (requiresEnrollment(holder)) {
         const missing = identityFields.some(key => !fields[key].trim() && !holder[key]?.trim())
         if (missing) throw new Error('待补充资料')
     }
+    if (requiresDocument(holder) && !fileUrl) throw new Error('证件文件格式或大小不符合要求')
     for (const key of Object.keys(fields) as (keyof KycFields)[]) {
         const value = fields[key].trim()
         if (!value || value === holder?.[key]?.trim()) continue
@@ -146,11 +164,11 @@ export function buildKycRequest(fields: KycFields, file?: File, holder?: Cardhol
             throw new Error('姓名仅限ASCII字符')
         }
         if (key === 'date_of_birth' && !validBirthday(value)) throw new Error('年龄须满18岁且未满80岁')
-        data.set(key, value)
+        data[key] = value
     }
-    if (file) {
-        if (!validFile(file)) throw new Error('证件文件格式或大小不符合要求')
-        data.set('front_file', file)
+    if (fileUrl !== undefined) {
+        if (!validDocumentUrl(fileUrl)) throw new Error('证件文件格式或大小不符合要求')
+        data.front_file = fileUrl
     }
     return data
 }
