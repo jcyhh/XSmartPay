@@ -55,9 +55,8 @@ export const apiPut = (url: string, data: any = {}) => service({ url, method: 'p
 
 // 上传单张图片
 export const apiUpload = (options: {
-    uploadType?: 'kyc'
     accept?: string
-    beforeUpload?: (file: File) => boolean
+    prepareFile?: (file: File) => Promise<File>
 } = {}) => {
     return new Promise<{ url: string, path?: string }>((resolve, reject) => {
         const appStore = useAppStore()
@@ -65,7 +64,7 @@ export const apiUpload = (options: {
             const input = document.createElement('input')
             input.type = 'file'
             input.accept = options.accept ?? 'image/*'
-            if (options.uploadType === 'kyc') {
+            if (options.prepareFile) {
                 input.oncancel = () => reject(new DOMException('未选择文件', 'AbortError'))
             }
 
@@ -77,15 +76,6 @@ export const apiUpload = (options: {
                     return
                 }
 
-                if (options.beforeUpload && !options.beforeUpload(file)) {
-                    input.remove()
-                    reject(new DOMException('文件校验未通过', 'AbortError'))
-                    return
-                }
-                const formData = new FormData()
-                if (options.uploadType) formData.set('type', options.uploadType)
-                formData.set(uploadFileName, file, file.name)
-
                 try {
                     showLoadingToast({
                         overlay: true,
@@ -93,6 +83,9 @@ export const apiUpload = (options: {
                         duration: 0,
                         zIndex: 10000000000
                     });
+                    const upload = options.prepareFile ? await options.prepareFile(file) : file
+                    const formData = new FormData()
+                    formData.set(uploadFileName, upload, upload.name)
                     const response = await service<unknown, { url: string, path?: string }>({
                         url: uploadApi,
                         method: 'post',
@@ -151,8 +144,7 @@ export const apiUpload = (options: {
 
                 Flutter.postMessage(JSON.stringify({
                     type: 'uploadImage',
-                    token: getToken(),
-                    uploadType: options.uploadType
+                    token: getToken()
                 }))
             }else{
                 message('上传不可用！', 'fail')

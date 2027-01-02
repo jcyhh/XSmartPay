@@ -80,7 +80,7 @@
 import { computed, ref, watch, onUnmounted } from 'vue'
 import CusPicker from '@/components/CusPicker/index.vue'
 import { apiCardholder, apiCardholderAdd, apiCardholderUpdate } from '@/api/user'
-import { birthdayRange, validBirthday, hasKycChanges, initialFields, buildKycRequest, requiresDocument, requiresEnrollment, validDocumentUrl, validFile, type KycRequest, type Cardholder } from '@/utils/cardholder'
+import { birthdayRange, validBirthday, hasKycChanges, initialFields, buildKycRequest, requiresDocument, requiresEnrollment, validDocumentUrl, prepareKycImage, type KycRequest, type Cardholder } from '@/utils/cardholder'
 import { getHeaderLang, t } from '@/locale'
 import { previewImgs } from '@/utils'
 import { message } from '@/utils/message'
@@ -200,15 +200,10 @@ async function chooseFile() {
     try {
         let name = ''
         const { url, path } = await apiUpload({
-            uploadType: 'kyc',
             accept: '.jpg,.jpeg,.png',
-            beforeUpload(file) {
-                if (!validFile(file)) {
-                    message(t('证件文件格式或大小不符合要求'))
-                    return false
-                }
+            async prepareFile(file) {
                 name = file.name
-                return true
+                return prepareKycImage(file)
             }
         })
         if (!active) return
@@ -218,7 +213,9 @@ async function chooseFile() {
         fileName.value = name || t('证件正面')
         imageUrl.value = url
     } catch (error) {
-        if (active && !(error instanceof DOMException && error.name === 'AbortError')) message(t('操作失败'), 'fail')
+        if (!active || (error instanceof DOMException && error.name === 'AbortError')) return
+        const invalid = error instanceof Error && error.message === '证件文件格式或大小不符合要求'
+        message(t(invalid ? '证件文件格式或大小不符合要求' : '操作失败'), 'fail')
     } finally {
         uploading.value = false
     }

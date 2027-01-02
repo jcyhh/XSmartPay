@@ -129,9 +129,44 @@ export function validBirthday(value: string, today = new Date()) {
     return age >= 18 && age < 80
 }
 
-export const validFile = (file: File) => file.size > 0 && file.size <= 2 * 1024 * 1024
+const maxImageSize = 2 * 1024 * 1024
+const isDocumentImage = (file: File) => file.size > 0
     && /\.(jpe?g|png)$/i.test(file.name)
-    && (!file.type || ['image/jpeg', 'image/png'].includes(file.type))
+    && (!file.type || ['image/jpeg', 'image/jpg', 'image/png'].includes(file.type))
+
+export const validFile = (file: File) => isDocumentImage(file) && file.size <= maxImageSize
+
+// Only browser-selected KYC images need local processing. Flutter returns an uploaded URL.
+export async function prepareKycImage(file: File): Promise<File> {
+    if (validFile(file)) return file
+    if (!isDocumentImage(file)) throw new Error('证件文件格式或大小不符合要求')
+
+    const source = URL.createObjectURL(file)
+    try {
+        const image = new Image()
+        image.src = source
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        const context = canvas.getContext('2d')
+        if (!context) throw new Error('操作失败')
+        const longest = Math.max(image.naturalWidth, image.naturalHeight)
+        for (const limit of [3072, 2400, 1920, 1440, 1080]) {
+            const scale = Math.min(1, limit / longest)
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+            context.fillStyle = '#fff'
+            context.fillRect(0, 0, canvas.width, canvas.height)
+            context.drawImage(image, 0, 0, canvas.width, canvas.height)
+            const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9))
+            if (blob && blob.size > 0 && blob.size <= maxImageSize) {
+                return new File([blob], 'front.jpg', { type: 'image/jpeg' })
+            }
+        }
+        throw new Error('证件文件格式或大小不符合要求')
+    } finally {
+        URL.revokeObjectURL(source)
+    }
+}
 
 export function validDocumentUrl(value: string) {
     if (typeof value !== 'string' || value.length > 255 || /[\s\\]/.test(value)) return false

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
     birthdayRange, buildKycRequest, canOpenCard, collectHolders, hasKycChanges, initialFields, needsRefresh, requiresEnrollment, statusView,
-    validBirthday, validFile, verificationLink, type Cardholder
+    validBirthday, validFile, prepareKycImage, verificationLink, type Cardholder
 } from '../src/utils/cardholder'
 
 const holder: Cardholder = {
@@ -216,4 +216,11 @@ test('KYC accepts site upload paths and rejects invalid document addresses', () 
     for (const value of ['/' + 'a'.repeat(255), ' ', 'javascript:alert(1)', 'data:image/jpeg;base64,AA', '//external.test/a']) {
         assert.throws(() => buildKycRequest(fields, value, holder))
     }
+})
+
+test('KYC keeps compliant images unchanged and rejects unsupported files before decoding', async () => {
+    const image = new File([new Uint8Array(2 * 1024 * 1024)], 'original.JPG', { type: 'image/jpeg' })
+    assert.equal(await prepareKycImage(image), image)
+    await assert.rejects(prepareKycImage(new File(['x'], 'front.pdf')), /证件文件/)
+    await assert.rejects(prepareKycImage(new File([], 'front.png')), /证件文件/)
 })
