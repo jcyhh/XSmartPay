@@ -1,46 +1,37 @@
-# Flutter 持卡人证件上传对接
+# Flutter 端持卡人 KYC 图片上传调整说明
 
-复用现有 `uploadImage` 消息和 `uploadImageUrl:` 成功回调。仅 KYC 请求增加 `uploadType`。H5 已发送该字段，Flutter 需要在原生上传请求中转发。
+本次改动适用于新增持卡人、首次补充证件资料和更换证件正面图片。H5 已在原有 `uploadImage` 消息中增加 `uploadType`，Flutter 需要根据它区分证件上传和普通图片上传。
 
-## H5 发给 Flutter
+## 1. 将上传类型传给后端
 
-```json
-{"type":"uploadImage","token":"<token>","uploadType":"kyc"}
-```
+**当 H5 传入 `uploadType=kyc` 时，Flutter 必须在首次上传图片的表单中增加 `type=kyc`。** 后端依靠这个字段启用证件图片校验。漏传时，普通上传也可能成功，因此仅凭返回图片地址无法判断是否已正确对接。
 
-`type` 仍用于分发桥接消息。普通图片没有 `uploadType`，维持原有逻辑。
+| 环节 | 字段 | 取值及用途 |
+| --- | --- | --- |
+| H5 → Flutter | `type` | 仍为 `uploadImage`，用于识别原有上传事件 |
+| H5 → Flutter | `uploadType` | 新增，值为小写 `kyc` 时按证件图片处理 |
+| Flutter → 后端 | `upload` | 原有文件字段，传证件正面图片 |
+| Flutter → 后端 | `type` | 新增表单文本字段，值为小写 `kyc` |
 
-## Flutter 上传
+上传接口仍为 `POST /api/uploads`，请求格式仍为 `multipart/form-data`。文件和上传类型放在同一次请求中，登录凭证及语言请求头沿用现有逻辑。
 
-当 `uploadType == "kyc"` 时，选择 JPG、JPEG 或 PNG 图片，文件名保留对应后缀，文件大小上限为 2,097,152 字节。请在上传前校验，超限时提示用户重新选择。
+**普通上传保持不变。** H5 未传 `uploadType` 时，头像、聊天图片、收款码等继续沿用原有逻辑，不附加 `type=kyc`，也不套用证件图片的大小限制。
 
-向原来的 `POST /api/uploads` 发送 multipart/form-data，沿用登录及语言请求头。文件字段仍为 `upload`，在同一个表单内加文本字段 `type`，值固定为小写 `kyc`。不要把 `uploadType` 直接作为 HTTP 字段名。
+## 2. 选图与文件校验
 
-在现有 Dart 表单参数中添加以下判断，示例中的 message 为解析后的 JSBridge 消息，fields 为 multipart 文本字段。
+- 仅支持 JPG、JPEG、PNG，上传文件名须保留与实际格式一致的后缀。新流程不支持 PDF。
+- 单张图片最大 2 MB（2,097,152 字节），按最终上传文件的大小校验。
+- 格式不符或文件超限时，提示用户重新选择。
 
-```dart
-if (message['uploadType'] == 'kyc') {
-  fields['type'] = 'kyc';
-}
-```
+## 3. 沿用现有回调
 
-## Flutter 回调
+上传成功后，继续通过 `window.receiveMessageFromFlutter` 回传 `uploadImageUrl:` 加上传接口返回的完整 `url`。请原样保留域名和参数。取消和失败沿用现有处理方式，无需新增回调。
 
-每次选图只回调一次，沿用 `window.receiveMessageFromFlutter`。H5 等待 60 秒，超时后清理监听。不要记录 token 或证件地址。
+H5 用返回的地址预览证件，并在提交持卡人表单时将地址填入 `front_file`。Flutter 无需再次上传或提交持卡人表单。
 
-| 结果 | 回调字符串 |
-| --- | --- |
-| 成功 | `uploadImageUrl:` 后紧接接口原样返回的完整 `url` |
-| 用户取消 | `uploadImageUrl:`，冒号后留空 |
-| KYC 上传失败 | `uploadImageError:kyc` |
+## 4. 联调验收
 
-拼接 JavaScript 代码时用 Dart 的 `jsonEncode` 转义整个回调字符串。Flutter 无需提交持卡人表单。H5 用返回的地址预览，并在提交时以 JSON 字符串字段 `front_file` 原样传给后端，最长 255 字符。
-
-## 联调验收
-
-1. 在新增和修改页面分别选择证件，检查原生上传请求中有 `upload` 和 `type=kyc`，只上传一次。
-2. 确认预览正常，保存时 `front_file` 与上传返回地址一致。已有证件未更换时不传该字段。
-3. 取消、超限和失败后可重新选择，失败的图片不会被提交。
-4. 普通头像、收款码等上传请求不附加 `type=kyc`。
-
-旧宿主可能忽略新增的 `uploadType`，H5 无法确认原生请求是否带上了该字段。发布前须用支持该字段的宿主验证。
+- [ ] 新增和修改持卡人分别上传一次图片，确认实际发出的请求同时包含文件字段 `upload` 和文本字段 `type=kyc`。
+- [ ] 上传成功后 H5 能预览图片，保存时不再上传文件。
+- [ ] 验证恰好 2 MB 的合规图片可上传，超限图片及不支持的格式有明确提示。
+- [ ] 完成一次 KYC 上传后再上传普通图片，确认请求中没有残留的 `type=kyc`。
